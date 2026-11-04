@@ -17,10 +17,9 @@ unconstrained" — which is not the same as prescribing 0.0. The window mirrors
 that: a Constrain toggle per axis, and an axis's value appears only when that
 axis is constrained.
 
-`Rotation` does NOT work that way: it takes one rotation vector, and
-`add_rotation` has no per-component None. An axis left free here is written as
-0.0, so a rotation prescribes all three components whether you set them or not.
-The toggles are kept for symmetry of the window, but that is what they mean.
+`Rotation` works the same way: compas_dem (>= 0.6.0) stores None per component
+and the LMGC90 solve applies only the constrained axes. A free axis is passed as
+None, never as 0.0, which would lock that rotation (triage B15).
 
 Visualization: NO displaced copy of the geometry. A prescribed translation is an
 arrow, a prescribed rotation a circle around its axis. Results_show is what draws
@@ -191,9 +190,8 @@ def add_movement(session, model, problem, values):
         group = resolve_group(problem, values)
         if group is None:
             return False
-        # `Rotation` takes one vector rather than per-component values, and
-        # `add_rotation` does not accept None — an unconstrained axis is 0.0 here
-        rotation = [0.0 if components[axis] is None else components[axis] for axis in ("x", "y", "z")]
+        # None where the axis is free, as for translations: 0.0 would lock it
+        rotation = [components[axis] for axis in ("x", "y", "z")]
         for node in nodes:
             problem.add_rotation(block_index=node, rotation=rotation, boundary_condition=group)
         print(f"Added a prescribed rotation on {len(nodes)} block(s) to [{group.name}].")
