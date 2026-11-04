@@ -26,7 +26,6 @@ def RunCommand():
     if not confirm("Clear the current session? This deletes the model, every problem, and all results."):
         return
 
-    session["params"] = {}
     session.clear_all()
 
     # History goes with it. Records pointing at a model that has just been deleted
