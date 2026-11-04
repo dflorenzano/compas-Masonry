@@ -50,12 +50,29 @@ def RunCommand():
     # block.graphnode)` by the block's CURRENT index, so shifted numbering draws
     # another block's transformation as if it were correct.
     #
-    # Asked BEFORE anything is touched, deliberately. The teardown below removes
-    # every interaction *before* the tolerance prompt, so a confirmation placed
-    # any later would leave the model with no contacts when the user says no.
+    # Asked BEFORE anything is touched, deliberately, and so is the tolerance
+    # prompt below: Esc at either leaves the model and its contacts as they were
+    # (triage B13 — the prompt used to come after the teardown).
     count = session.count_results()
     plural = "s" if count != 1 else ""
     if count and not confirm(f"Recomputing contacts invalidates the {count} stored result set{plural}, which will be deleted along with anything drawn from them. Continue?"):
+        return
+
+    # =============================================================================
+    # Ask for input
+    # =============================================================================
+
+    # titles, defaults and ge/le bounds come from BlockModelSettings, so they are
+    # declared once (compas_masonry/settings.py) and rendered here. As in
+    # Model_contacts, the values are used for this run only, not written back.
+    options = Options.from_model(
+        session.settings.blockmodel,
+        prompt="Contact detection",
+        include=["contact_tolerance", "contact_minimum_area"],
+    )
+
+    values = options.get()
+    if values is None:
         return
 
     # The last bail-out is above; from here the command always changes something,
@@ -88,23 +105,6 @@ def RunCommand():
 
     session.redraw()
     rs.Redraw()
-
-    # =============================================================================
-    # Ask for input
-    # =============================================================================
-
-    # titles, defaults and ge/le bounds come from BlockModelSettings, so they are
-    # declared once (compas_masonry/settings.py) and rendered here. As in
-    # Model_contacts, the values are used for this run only, not written back.
-    options = Options.from_model(
-        session.settings.blockmodel,
-        prompt="Contact detection",
-        include=["contact_tolerance", "contact_minimum_area"],
-    )
-
-    values = options.get()
-    if values is None:
-        return
 
     # =============================================================================
     # Compute contacts
