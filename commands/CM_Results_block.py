@@ -286,8 +286,7 @@ def RunCommand():
     openings = {label: value for value, _, label in contact_openings(results)}
 
     displacements = {}
-    for magnitude, translation, _, label in block_displacements(results, model):
-        # a body groups several blocks under one transformation
+    for magnitude, translation, _, label in block_displacements(results, model, per_block=True):
         for token in label.replace("block ", "").replace("body ", "").split("-"):
             if token.isdigit():
                 displacements[int(token)] = (magnitude, translation, label)

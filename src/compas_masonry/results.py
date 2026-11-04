@@ -480,13 +480,17 @@ def tension_contacts(results, tolerance=1e-9) -> list:
     return out
 
 
-def block_displacements(results, model) -> list:
+def block_displacements(results, model, per_block=False) -> list:
     """[(magnitude, [ux, uy, uz], point, label), …] — one per rigid BODY.
 
     Blocks that share an identical transformation moved as one rigid body, so
     they are grouped and reported once: the translation of the group's centroid,
     which is pure translation, free of the apparent movement a body rotation
     injects into an off-centre member.
+
+    `per_block=True` reports every block on its own ("block 7"): what
+    `Results_block` asks about one block. Grouped, a CRA/RBE result (identity
+    transformation everywhere) labelled each block "body 1-2-…-N" (triage B09).
 
     Supports are skipped, and so are blocks the solver never moved.
     """
@@ -498,7 +502,7 @@ def block_displacements(results, model) -> list:
         if T is None:
             continue
         matrix = T.matrix if hasattr(T, "matrix") else T
-        key = tuple(round(value, 9) for row in matrix for value in row)
+        key = (block.graphnode,) if per_block else tuple(round(value, 9) for row in matrix for value in row)
         groups.setdefault(key, []).append(block)
 
     out = []

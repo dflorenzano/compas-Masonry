@@ -15,6 +15,7 @@ from compas.geometry import Polygon  # noqa: E402
 from compas_masonry.results import CSV_HEADER  # noqa: E402
 from compas_masonry.results import application_point_report  # noqa: E402
 from compas_masonry.results import application_points  # noqa: E402
+from compas_masonry.results import block_displacements  # noqa: E402
 from compas_masonry.results import block_result_rows  # noqa: E402
 from compas_masonry.results import contact_normal  # noqa: E402
 from compas_masonry.results import contact_openings  # noqa: E402
@@ -190,6 +191,22 @@ def test_support_reaction_is_the_same_whichever_block_the_force_is_stored_on(mod
     for force in ((0.0, 0.0, 10.0), (0.0, 0.0, -10.0)):
         reaction = support_reactions(FakeResults(force=force), model)[0][1]
         assert reaction[2] == pytest.approx(10.0)
+
+
+def test_per_block_displacements_name_each_block_on_its_own():
+    """B09: identity transformations (every CRA/RBE block) grouped into one body."""
+    from compas.geometry import Transformation
+
+    class Identity(FakeResults):
+        def node_attribute(self, node, attr):
+            return Transformation()
+
+        def transformation(self, node):
+            return Transformation()
+
+    model = FakeModel([FakeBlock(n, [float(n), 0.0, 0.0]) for n in (1, 2, 3)])
+    assert [row[3] for row in block_displacements(Identity(), model)] == ["body 1-2-3"]
+    assert [row[3] for row in block_displacements(Identity(), model, per_block=True)] == ["block 1", "block 2", "block 3"]
 
 
 def test_openings_are_empty_without_gaps():
