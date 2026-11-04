@@ -73,15 +73,16 @@ def print_summary(key, results, model) -> None:
 
     print(f"contacts   : {values['contacts']} carrying force, total |F| = {to_force_unit(values['force_total']):.6g} {FORCE_UNIT}")
 
+    # Same display units as the tables below (triage B38): these were raw N / Pa.
     rows = [
-        ("max |F|", values["force"], values["force_at"]),
-        ("max stress", values["stress"], values["stress_at"]),
+        (f"max |F| [{FORCE_UNIT}]", to_force_unit(values["force"]), values["force_at"]),
+        (f"max stress [{STRESS_UNIT}]", to_stress_unit(values["stress"]), values["stress_at"]),
         ("max opening", values["opening"], values["opening_at"]),
-        ("max reaction", values["reaction"], values["reaction_at"]),
+        (f"max reaction [{FORCE_UNIT}]", to_force_unit(values["reaction"]), values["reaction_at"]),
         ("max displacement", values["displacement"], values["displacement_at"]),
     ]
     for label, value, at in rows:
-        print(f"{label:<18}: -" if at is None else f"{label:<18}: {value:.6g}   at {at}")
+        print(f"{label:<22}: -" if at is None else f"{label:<22}: {value:.6g}   at {at}")
 
 
 def print_contacts(results) -> None:
