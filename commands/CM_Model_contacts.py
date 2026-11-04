@@ -124,10 +124,16 @@ def RunCommand():
     # Update scene
     # =============================================================================
 
-    session.scene.add(model.graph, layer="Masonry::Model::Interactions")  # type: ignore
+    # Same gates as `draw_model`, so Session_redraw / Session_import do not hide
+    # what this command drew (triage B41).
+    settings = session.settings.blockmodel
+    if settings.show_interactions:
+        session.scene.add(model.graph, layer="Masonry::Model::Interactions")  # type: ignore
+    if settings.show_contacts:
+        for contact in model.contacts():
+            session.scene.add(contact, layer="Masonry::Model::Contacts")  # type: ignore
 
-    for contact in model.contacts():
-        session.scene.add(contact, layer="Masonry::Model::Contacts")  # type: ignore
+    print(f"{model.graph.number_of_edges()} contact(s) found. Session_settings > BlockModel > Show Contacts / Show Interactions draws them.")
 
     session.redraw()
 
