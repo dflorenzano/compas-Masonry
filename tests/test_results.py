@@ -181,6 +181,17 @@ def test_support_reaction_without_a_frame(model):
     assert reaction[2] == pytest.approx(10.0)
 
 
+def test_support_reaction_is_the_same_whichever_block_the_force_is_stored_on(model):
+    """B04: for one edge (u, v) CRA stores the force on v, LMGC90 the force on u.
+
+    The reaction is the force on the structure, pushing away from the support,
+    in both cases. Reading the sign from the contact normal inverted LMGC90's.
+    """
+    for force in ((0.0, 0.0, 10.0), (0.0, 0.0, -10.0)):
+        reaction = support_reactions(FakeResults(force=force), model)[0][1]
+        assert reaction[2] == pytest.approx(10.0)
+
+
 def test_openings_are_empty_without_gaps():
     """CRA/RBE write no gaps; that is 'nothing to report', not an error."""
     assert contact_openings(FakeResults()) == []

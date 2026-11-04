@@ -118,20 +118,15 @@ def contact_normal(results, edge):
     Nothing downstream is neutral about that flip:
 
     - `face_stresses` uses `|F . n|`, so it does not care.
-    - `support_reactions` picks its sign from `offset . normal`. With the POLYGON
-      normal it produces the correct upward reaction (-10.881, 0, +25.852) N.
-      Swap in `frame.zaxis` and every CRA reaction inverts to (+10.881, 0, -25.852)
-      — pointing down and out of the abutment, which is wrong and which no test
-      would catch, because the magnitude is identical.
+    - `support_reactions` no longer reads a normal (2026-11-04, triage B04): it
+      orients each support contact away from the support, as the compas_dem
+      viewer does. It used to take its sign from `offset . normal`, which was
+      right for CRA only because of this polygon fallback, and inverted every
+      LMGC90 reaction.
 
-    So the current behaviour is right and the reasoning under it is not: the
-    `support_reactions` docstring claims "the contact normal points u -> v", and
-    that is not the convention CRA is actually storing. Before touching either
-    function, settle what CRA's normal orientation really is (upstream, against
-    `interface.frame`), then make BOTH agree. The compas_dem viewer sidesteps the
-    question entirely by resolving reaction direction geometrically — flipping
-    the resultant to point away from the support centroid — and never reads a
-    stored normal at all. That is the more robust convention if this is reworked.
+    Before relying on a normal's orientation anywhere else, settle what each
+    backend stores (upstream): for the same edge, CRA's frame points u -> v and
+    stores the force on v; LMGC90 stores the force on u.
     """
     frame = results.contact_frame(edge)
     if frame is not None:
@@ -528,18 +523,17 @@ def block_displacements(results, model) -> list:
 def support_reactions(results, model) -> list:
     """[(node, [Rx, Ry, Rz], magnitude), …] — total contact force on each support.
 
-    The stored edge resultant is the force on the contact's *v* block, and the
-    contact normal points u → v. The Results edge key can be stored reversed, so
-    v is identified geometrically: it is the block whose centroid lies on the
-    +normal side of the contact point.
+    The reaction is the force the support exerts ON the structure, so every
+    support contact is oriented to push AWAY from the support — resolved
+    geometrically, the way the compas_dem viewer does, and never from a stored
+    normal or from the edge order. The backends disagree on both: for the same
+    edge (u, v), CRA stores the force on v and LMGC90 the force on u (`_signed`
+    in `compas_dem/analysis/lmgc90.py`). Reading the sign from the contact
+    normal gave the right answer for CRA and inverted every LMGC90 reaction to
+    point down (triage B04, 2026-11-04).
 
-    That "u → v" sentence is the part to distrust. Verified against a CRA solve
-    of a 15-block arch: the answer this returns is correct — both supports give
-    (-/+10.881, 0, +25.852) N, |R| = 28.049 kN, matching the compas_dem viewer to
-    the digit, with Rz exactly half the non-support weight — but it is correct
-    BECAUSE `contact_normal` hands back the polygon normal, which is flipped
-    180° from what CRA stored as the contact frame. Change the normal source and
-    every reaction here inverts. See the TRAP note in `contact_normal`.
+    Verified on the 15-block S0 arch: both supports give Rz = +25.852 kN, half
+    the non-support weight, for CRA and for LMGC90.
     """
     blocks = {block.graphnode: block for block in model.elements()}
     centroids = {node: list(block.modelgeometry.centroid()) for node, block in blocks.items()}
@@ -558,13 +552,14 @@ def support_reactions(results, model) -> list:
             if other not in centroids:
                 continue
             force = results.resultant_global(edge)
-            normal = contact_normal(results, edge)
-            if not force or normal is None:
+            if not force:
                 continue
 
-            offset = [centroids[node][i] - centroids[other][i] for i in range(3)]
-            side = sum(o * n for o, n in zip(offset, normal))
-            sign = 1.0 if side >= 0 else -1.0  # the +normal side is the contact's v
+            # ponytail: assumes each support contact is net compressive (true for
+            # every no-tension solve); a net-tensile contact from a CRA penalty
+            # solve would be flipped. Use the backend's stored body if that matters.
+            away = [centroids[other][i] - centroids[node][i] for i in range(3)]
+            sign = 1.0 if sum(a * f for a, f in zip(away, force)) >= 0 else -1.0
             reaction = [r + sign * f for r, f in zip(reaction, force)]
             found = True
 
