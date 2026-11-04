@@ -20,6 +20,7 @@ from compas_dem.templates import DomeTemplate
 from compas_masonry.inputs import Options
 from compas_masonry.inputs import choose
 from compas_masonry.session import MasonrySession as Session
+from compas_rui.feedback import warn
 
 
 def get_arch():
@@ -79,6 +80,28 @@ def get_barrelvault():
     return model
 
 
+def blocks_from_rhinomeshes(guids):
+    """A BlockModel from closed Rhino meshes, or None.
+
+    `BlockModel.from_rhinomeshes` is `raise NotImplementedError` in compas_dem
+    0.6.0 (triage B02), so this takes the path `from_polysurfaces` takes:
+    convert, then `add_block_from_mesh`. Rhino's `_Mesh` writes one vertex set
+    per face, so each mesh is welded first; one still open after that is refused
+    by name rather than turned into a block with no volume.
+    """
+    from compas_rhino.conversions import mesh_to_compas
+
+    model = BlockModel()
+    for guid in guids:
+        mesh = mesh_to_compas(rs.coercemesh(guid))
+        mesh.weld(precision=6)
+        if not mesh.is_closed():
+            warn(f"Mesh {guid} is not closed, even after welding its vertices. Every block must be a closed mesh.")
+            return None
+        model.add_block_from_mesh(mesh)
+    return model
+
+
 def get_json():
     options = Options("Json")
     options.add_text("path", str(pathlib.Path().home() / "blockmodel.json"), keyword="Path", prompt="Path to JSON file")
@@ -121,10 +144,10 @@ def RunCommand():
         model = get_barrelvault()
 
     elif option == "RhinoMeshes":
-        guids = rs.GetObjects("Select meshes", rs.filter.mesh)
+        guids = rs.GetObjects("Select closed meshes", rs.filter.mesh)
         if not guids:
             return
-        model = BlockModel.from_rhinomeshes(guids)
+        model = blocks_from_rhinomeshes(guids)
 
     elif option == "RhinoPolysurfaces":
         guids = rs.GetObjects("Select closed polysurfaces", rs.filter.polysurface)
