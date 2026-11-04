@@ -72,7 +72,11 @@ def get_barrelvault():
         return None
 
     template = BarrelVaultTemplate(**values)
-    return BlockModel.from_barrelvault(template)
+    model = BlockModel.from_barrelvault(template)
+    # compas_dem's template flags the first and last row as supports; Arch and
+    # Dome come without, and Model_supports is where supports are set (triage B03).
+    model.clear_supports()
+    return model
 
 
 def get_json():
