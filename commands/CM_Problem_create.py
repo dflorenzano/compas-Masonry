@@ -89,7 +89,7 @@ def RunCommand():
 
             problem = session.create_problem(model, name=name)
             print(f"Created {problem.name} (active), layer {session.indexed_problem_layer(name)}.")
-            print("NOTE: supports are IMPORTED from the model (Block.is_support). Edit them in Model_supports and refresh the problem.")
+            print("NOTE: supports live on the model (Block.is_support) and every problem reads them at solve time. Edit them in Model_supports.")
             print("Next: Problem_contactlaw and Problem_setsolver, then Problem_loads.")
             session.record(f"New problem: {name}")
             return
