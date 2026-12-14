@@ -790,3 +790,38 @@ def test_every_force_view_is_counted_as_one():
     model_views -= {"show_blocks", "show_supports", "show_contacts", "show_interactions"}
 
     assert model_views == counted, f"force views not counted by Results_show: {sorted(model_views - counted)}"
+
+
+@pytest.mark.parametrize("confirmed, records", [(False, 0), (True, 1)])
+def test_session_settings_records_only_when_confirmed(monkeypatch, confirmed, records):
+    """Triage B44: Cancel in the settings dialog must not redraw or record.
+
+    Recording writes the in-memory settings over `_settings.json`; after a restart
+    those were the defaults, so Cancel destroyed the stored settings.
+    """
+    import sys
+    import types
+    from types import SimpleNamespace
+
+    # the real module imports Eto; only SettingsForm(...).show() matters here
+    stub = types.ModuleType("compas_masonry.forms.settings")
+    stub.SettingsForm = lambda settings, title: SimpleNamespace(show=lambda: confirmed)
+    monkeypatch.setitem(sys.modules, "compas_masonry.forms.settings", stub)
+    command = load_command(command_path("Session_settings"), "session_settings")
+
+    calls = []
+    envelope = SimpleNamespace(show_intrados=True, show_middle=False, show_extrados=True, show_fill=True)
+    session = SimpleNamespace(
+        settings=SimpleNamespace(formdiagram=None, envelope=envelope, blockmodel=None),
+        scene=SimpleNamespace(find_by_name=lambda name: None),
+        redraw=lambda: calls.append("redraw"),
+        record=lambda name: calls.append(name),
+    )
+    answers = iter(["BlockModel", "Dialog"])
+    monkeypatch.setattr(command, "Session", lambda **kwargs: session)
+    monkeypatch.setattr(command, "choose", lambda *args, **kwargs: next(answers))
+
+    command.RunCommand()
+
+    assert calls.count("Session settings") == records
+    assert calls.count("redraw") == records

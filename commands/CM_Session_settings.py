@@ -32,11 +32,12 @@ from compas_rui.feedback import warn
 # =============================================================================
 
 
-def edit_on_commandline(settings, title):
-    """Render a pydantic settings model as command line options."""
+def edit_on_commandline(settings, title) -> bool:
+    """Render a pydantic settings model as command line options. True if settings were applied."""
     options = Options.from_model(settings, prompt=title)
     if not options.fields:
-        return warn(f"No {title} settings can be edited on the command line. Use the dialog.")
+        warn(f"No {title} settings can be edited on the command line. Use the dialog.")
+        return False
 
     skipped = len(type(settings).model_fields) - len(options.fields)
     if skipped:
@@ -45,12 +46,14 @@ def edit_on_commandline(settings, title):
     # explicit: the user just picked "CommandLine", so ignore settings.dialog_input
     values = options.get(dialog=False)
     if values is None:
-        return
+        return False
 
     try:
         options.apply(settings, values)
     except Exception as e:  # pydantic validation happens on assignment
-        return warn(f"Invalid {title} settings: {e}")
+        warn(f"Invalid {title} settings: {e}")
+        return False
+    return True
 
 
 def RunCommand():
@@ -76,10 +79,15 @@ def RunCommand():
         return
 
     if renderer == "Dialog":
-        form = SettingsForm(settings, title=option)
-        form.show()
+        changed = SettingsForm(settings, title=option).show()
     else:
-        edit_on_commandline(settings, option)
+        changed = edit_on_commandline(settings, option)
+
+    # Cancel changes nothing, so nothing is redrawn or recorded. Recording would
+    # write the in-memory settings over `_settings.json` and add an undo step for
+    # nothing; redrawing would end a Results_block isolation (triage B44).
+    if not changed:
+        return
 
     show_intrados = session.settings.envelope.show_intrados
     show_middle = session.settings.envelope.show_middle
