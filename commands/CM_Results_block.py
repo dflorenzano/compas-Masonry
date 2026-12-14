@@ -191,7 +191,9 @@ def isolate(session, model, nodes) -> int:
     Two different lookups, because the two kinds of object are identified
     differently. A block is found through the persistent `element_guid` User Text
     that `guid_element_map` reads; a force line carries the `edge` this command
-    also reports on, written by `set_user_params` when it was drawn.
+    also reports on, written by `set_user_params` when it was drawn. A support
+    reaction and its X/Y/Z components carry `support` (the support's node)
+    instead of an edge, so they go with that block (triage B43).
 
     Force objects are matched on the edge rather than on the layer, so a contact
     BETWEEN two selected blocks survives while the same block's contacts with its
@@ -225,12 +227,18 @@ def isolate(session, model, nodes) -> int:
             continue
 
         edge = rs.GetUserText(guid, "edge")
-        if edge:
-            try:
-                if not set(json.loads(edge)) & nodes:
-                    hide.append(guid)
-            except ValueError:
+        support = rs.GetUserText(guid, "support")
+        try:
+            if edge:
+                owners = set(json.loads(edge))
+            elif support:
+                owners = {json.loads(support)}
+            else:
                 continue
+        except ValueError:
+            continue
+        if not owners & nodes:
+            hide.append(guid)
 
     if not hide:
         return 0

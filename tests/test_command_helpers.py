@@ -825,3 +825,31 @@ def test_session_settings_records_only_when_confirmed(monkeypatch, confirmed, re
 
     assert calls.count("Session settings") == records
     assert calls.count("redraw") == records
+
+
+def test_isolate_hides_reactions_of_hidden_supports(monkeypatch):
+    """Triage B43: a support reaction carries `support`, not `edge`, and must go with its block."""
+    from types import SimpleNamespace
+
+    command = load_command(command_path("Results_block"), "results_block")
+    usertext = {
+        "contact_2_3": {"edge": "[2, 3]"},
+        "contact_5_6": {"edge": "[5, 6]"},
+        "reaction_0": {"support": "0"},
+        "reaction_14": {"support": "14"},
+        "user_line": {},
+    }
+    hidden = []
+    monkeypatch.setattr(
+        command,
+        "rs",
+        SimpleNamespace(
+            AllObjects=lambda: list(usertext),
+            GetUserText=lambda guid, key: usertext[guid].get(key),
+            HideObjects=hidden.extend,
+        ),
+    )
+    session = SimpleNamespace(guid_element_map=lambda model: {}, find_node=lambda guid, gmap: None)
+
+    assert command.isolate(session, None, {2, 14}) == 2
+    assert sorted(hidden) == ["contact_5_6", "reaction_0"]
