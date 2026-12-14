@@ -36,6 +36,7 @@ from compas_masonry.results import block_displacements
 from compas_masonry.results import contact_openings
 from compas_masonry.results import contact_resultants
 from compas_masonry.results import face_stresses
+from compas_masonry.results import for_model
 from compas_masonry.results import summary
 from compas_masonry.results import support_reactions
 from compas_masonry.results import to_force_unit
@@ -44,11 +45,13 @@ from compas_masonry.session import MasonrySession as Session
 from compas_rui.feedback import warn
 
 
-def choose_result(session, problem_name):
-    """Pick one stored result set. Returns (key, results) or None."""
-    stored = (session.get("results") or {}).get(problem_name) or {}
+def choose_result(session, problem_name, model):
+    """Pick one stored result set solved on `model`. Returns (key, results) or None."""
+    stored, other = for_model((session.get("results") or {}).get(problem_name) or {}, model)
+    if other:
+        print(f"Skipped {len(other)} result set(s) solved on another model: {', '.join(other)}.")
     if not stored:
-        warn(f"No results stored for {problem_name}. Run Problem_solve first.")
+        warn(f"No results stored for {problem_name} on this model. Run Problem_solve first.")
         return None
 
     keys = sorted(stored)
@@ -166,7 +169,7 @@ def RunCommand():
     if name is None:
         return
 
-    picked = choose_result(session, name)
+    picked = choose_result(session, name, model)
     if picked is None:
         return
     key, results = picked
