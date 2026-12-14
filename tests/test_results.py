@@ -22,6 +22,7 @@ from compas_masonry.results import contact_openings  # noqa: E402
 from compas_masonry.results import contact_point  # noqa: E402
 from compas_masonry.results import contact_resultants  # noqa: E402
 from compas_masonry.results import face_stresses  # noqa: E402
+from compas_masonry.results import for_model  # noqa: E402
 from compas_masonry.results import summary  # noqa: E402
 from compas_masonry.results import support_reactions  # noqa: E402
 from compas_masonry.results import tension_contacts  # noqa: E402
@@ -496,3 +497,20 @@ def test_reactions_and_resultants_agree_on_where_a_force_acts(model):
     results = FakeResults(with_frame=True, contact=FakeContact(resultantpoint=[0.25, 0.4, 0.0]))
 
     assert support_reaction_points(results, model)[0] == pytest.approx(application_point(results, (0, 1)))
+
+
+def test_for_model_leaves_out_results_solved_on_another_model():
+    """Triage B14: results are keyed by node index, so another model's set would draw on the wrong blocks."""
+    from types import SimpleNamespace
+
+    model = SimpleNamespace(guid="model-a")
+    stored = {
+        "LMGC90_1": SimpleNamespace(model_id="model-a"),
+        "CRA_2": SimpleNamespace(model_id="model-b"),
+        "RBE_3": SimpleNamespace(),  # hand-built, no model_id: kept
+    }
+
+    kept, other = for_model(stored, model)
+
+    assert sorted(kept) == ["LMGC90_1", "RBE_3"]
+    assert other == ["CRA_2"]

@@ -90,6 +90,25 @@ CSV_HEADER = [
 ]
 
 
+def for_model(stored: dict, model) -> tuple:
+    """Split stored result sets into those solved on `model` and the keys of the rest.
+
+    A Results is keyed by graph node index, so a set solved on another model
+    would draw onto whichever blocks now carry those indices. The session deletes
+    results when the model is replaced, so this is a guard, not a known path
+    (triage B14). A set without `model_id` is kept.
+
+    Returns
+    -------
+    tuple[dict, list]
+        `{key: results}` for this model, and the sorted keys left out.
+
+    """
+    model_id = str(model.guid)
+    kept = {key: results for key, results in stored.items() if getattr(results, "model_id", None) in (None, model_id)}
+    return kept, sorted(set(stored) - set(kept))
+
+
 def _magnitude(vector) -> float:
     return sum(c * c for c in vector) ** 0.5
 

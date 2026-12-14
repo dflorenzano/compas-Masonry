@@ -38,6 +38,7 @@ from compas_dem.models import BlockModel
 from compas_masonry.inputs import choose
 from compas_masonry.inputs import set_display_mode
 from compas_masonry.results import application_point_report
+from compas_masonry.results import for_model
 from compas_masonry.results import tension_report
 from compas_masonry.session import MasonrySession as Session
 from compas_rui.feedback import warn
@@ -165,9 +166,11 @@ def RunCommand():
     if name is None:
         return
 
-    results = stored_results(session, name)
+    results, other = for_model(stored_results(session, name), model)
+    if other:
+        print(f"Skipped {len(other)} result set(s) solved on another model: {', '.join(other)}.")
     if not results:
-        return warn(f"No results stored for {name}. Run Problem_solve first.")
+        return warn(f"No results stored for {name} on this model. Run Problem_solve first.")
 
     keys = sorted(results)
     if len(keys) == 1:
