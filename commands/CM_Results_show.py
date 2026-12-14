@@ -131,7 +131,7 @@ def show(session, model, problem_name, key, results, mode, redraw=True) -> None:
     if mode in ("Forces", "Both"):
         drawn = session.draw_result_forces(problem_name, results, model, key=key, redraw=redraw)
         if drawn:
-            print(f"{key}: drew {drawn} contact resultant(s) under {base}::Forces")
+            print(f"{key}: drew {drawn} force object(s) under {base}::Forces")
             report_forces(results)
             drew_anything = True
         else:

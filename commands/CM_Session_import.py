@@ -143,7 +143,7 @@ def RunCommand():
     print(f"  problems  : {len(problems)} ({', '.join(problems) or '-'})")
     count = sum(len(runs) for runs in imported_results.values()) if isinstance(imported_results, dict) else 0
     print(f"  imported results: {count if isinstance(imported_results, dict) else 'not included'}")
-    print(f"  redrawn results : {drawn_results}")
+    print(f"  redrawn objects : {drawn_results}")
     session.record(f"Import: {pathlib.Path(filepath).name}")
 
 

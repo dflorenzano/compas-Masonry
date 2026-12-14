@@ -131,7 +131,7 @@ def print_blocks(results, model) -> None:
     print("-" * len(header))
     for magnitude, translation, _, label in sorted(moved, key=lambda row: -row[0]):
         print(f"{label:<20}{magnitude:>14.6g}{translation[0]:>14.6g}{translation[1]:>14.6g}{translation[2]:>14.6g}")
-    print(f"{len(moved)} moved bod(y/ies).")
+    print(f"{len(moved)} moved {'body' if len(moved) == 1 else 'bodies'}.")
 
 
 def print_reactions(results, model) -> None:
