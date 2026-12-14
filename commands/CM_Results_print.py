@@ -20,11 +20,14 @@ Every quantity is derived by `compas_masonry.results`, the same module the force
 drawing uses, so a printed number and a drawn arrow cannot disagree.
 """
 
+import contextlib
+import io
 import pathlib
 
 import rhinoscriptsyntax as rs  # type: ignore
 
 from compas_dem.models import BlockModel
+from compas_masonry.forms.report import show_report
 from compas_masonry.inputs import choose
 from compas_masonry.results import FORCE_UNIT
 from compas_masonry.results import STRESS_UNIT
@@ -172,14 +175,21 @@ def RunCommand():
     if scope is None:
         return
 
-    if scope in ("Summary", "All"):
-        print_summary(key, results, model)
-    if scope in ("Contacts", "All"):
-        print_contacts(results)
-    if scope in ("Blocks", "All"):
-        print_blocks(results, model)
-    if scope in ("Reactions", "All"):
-        print_reactions(results, model)
+    # Printed to the Command History and shown in a monospace window: the history
+    # font is proportional, so the columns only line up in the window (triage B10).
+    with contextlib.redirect_stdout(io.StringIO()) as buffer:
+        if scope in ("Summary", "All"):
+            print_summary(key, results, model)
+        if scope in ("Contacts", "All"):
+            print_contacts(results)
+        if scope in ("Blocks", "All"):
+            print_blocks(results, model)
+        if scope in ("Reactions", "All"):
+            print_reactions(results, model)
+    table = buffer.getvalue()
+    if table.strip():
+        print(table)
+        show_report(table, title=f"Results_print — {key}")
 
 
 # =============================================================================

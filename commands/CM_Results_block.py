@@ -29,7 +29,9 @@ prompt-chaining this plugin avoids everywhere else:
   `Session_redraw` brings the rest back; nothing else does.
 """
 
+import contextlib
 import csv
+import io
 import json
 import pathlib
 
@@ -37,6 +39,7 @@ import rhinoscriptsyntax as rs  # type: ignore
 
 import compas_rhino.objects
 from compas_dem.models import BlockModel
+from compas_masonry.forms.report import show_report
 from compas_masonry.inputs import Options
 from compas_masonry.results import CSV_HEADER
 from compas_masonry.results import FORCE_UNIT
@@ -314,15 +317,24 @@ def RunCommand():
         if not filepath:
             return
 
-    print(f"\n=== {key}: {len(blocks)} block(s) ===")
     reports = []
     for node, guid in blocks:
         report = block_report(node, displacements, stresses, openings, resultants)
         reports.append(report)
-        if output["print"]:
-            print_report(report)
         if output["tag"]:
             tag_block(session, guid, key, report)
+
+    # The same text goes to the Command History and to a monospace window: the
+    # history font is proportional, so the columns only line up in the window
+    # (triage B10), and only the history keeps the text after the window closes.
+    table = None
+    if output["print"]:
+        with contextlib.redirect_stdout(io.StringIO()) as buffer:
+            print(f"=== {key}: {len(blocks)} block(s) ===")
+            for report in reports:
+                print_report(report)
+        table = buffer.getvalue()
+        print("\n" + table)
 
     if output["tag"]:
         print(f"\nTagged {len(blocks)} block(s) with their {key} data (visible in the properties panel).")
@@ -338,6 +350,10 @@ def RunCommand():
     if output["isolate"]:
         hidden = isolate(session, model, {node for node, _ in blocks})
         print(f"Isolated {len(blocks)} block(s); hid {hidden} object(s). Session_redraw restores the view.")
+
+    # last, so the tags and the isolated view are in place behind the window
+    if table:
+        show_report(table, title=f"Results_block — {key}")
 
 
 # =============================================================================

@@ -853,3 +853,24 @@ def test_isolate_hides_reactions_of_hidden_supports(monkeypatch):
 
     assert command.isolate(session, None, {2, 14}) == 2
     assert sorted(hidden) == ["contact_5_6", "reaction_0"]
+
+
+def test_results_print_shows_the_printed_table_in_the_window(monkeypatch, capsys):
+    """Triage B10: the window gets exactly the text the Command History gets."""
+    from types import SimpleNamespace
+
+    command = load_command(command_path("Results_print"), "results_print")
+    shown = []
+    session = SimpleNamespace(model=object(), problems=["Problem_1"], choose_problem=lambda **kwargs: "Problem_1")
+    monkeypatch.setattr(command, "Session", lambda **kwargs: session)
+    monkeypatch.setattr(command, "choose_result", lambda *args: ("LMGC90_1", object()))
+    monkeypatch.setattr(command, "choose", lambda *args, **kwargs: "Summary")
+    monkeypatch.setattr(command, "print_summary", lambda key, results, model: print(f"{'max |F| [kN]':<20}{26.2461:>12}"))
+    monkeypatch.setattr(command, "show_report", lambda text, title: shown.append((text, title)))
+
+    command.RunCommand()
+
+    assert len(shown) == 1
+    text, title = shown[0]
+    assert "26.2461" in text and title == "Results_print — LMGC90_1"
+    assert text in capsys.readouterr().out
