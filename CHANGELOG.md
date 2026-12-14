@@ -9,9 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+* `compas_masonry.forms.report.show_report`: shows a result table in compas_rui's `InfoForm` with a monospace font.
+* `compas_masonry.results.for_model`: splits stored result sets into those solved on a given model and the rest.
+
 ### Changed
 
+* Fixed support reactions pointing down for LMGC90 results. CRA stores a contact force on the second block of an edge, LMGC90 on the first, and `support_reactions` read the sign from the contact normal, which is correct for CRA only. Each reaction is now oriented away from its support, so CRA and LMGC90 agree.
+* Fixed `Results_block` labelling every block with all bodies (`body 1-2-…-13`) for CRA and RBE results: it now reports each block's own displacement.
+* Fixed the `BarrelVault` template in `Model_blocks` making the first and last rows supports. Like `Arch` and `Dome`, it now starts without supports.
+* Fixed `Model_blocks > RhinoMeshes`, which failed for every input (`BlockModel.from_rhinomeshes` is not implemented in compas_dem 0.6.0). Each closed Rhino mesh becomes one block; a mesh still open after welding is refused with a message.
+* Fixed `Model_contacts` deleting the contacts and the stored results when the tolerance prompt was cancelled. The prompt now comes before anything is removed.
+* `Model_contacts` draws contacts and interactions only when `Show Contacts` / `Show Interactions` are on, as `Session_redraw` does, and prints the number of contacts found.
+* Fixed `Problem_displacements` locking the free rotation axes at 0.0. Free axes are now stored as `None`.
+* The `Results_print` summary lines are now converted to kN / kPa and name their unit.
+* Removed the stale "refresh the problem" hint from `Problem_create`: supports are read from the model at solve time.
+* Fixed settings not surviving a Rhino restart: they were written to `_settings.json` but never read back, and the next command wrote the defaults over them. The session now loads the file when it is created.
+* Fixed Cancel in `Session_settings` still redrawing the scene, adding an undo step and writing the settings file.
+* `Results_block > View=Isolate` now also hides the reaction arrows of the supports it hides.
+* `Results_show`, `Results_block` and `Results_print` skip result sets solved on another model and say which.
+* `Results_show` reports the number of force objects drawn (not "contact resultants"), `Session_import` the number of redrawn objects, and `Results_print` "body" / "bodies".
+* `Results_block` and `Results_print` show their tables in a monospace window as well as in the Command History, where the proportional font misaligns the columns.
+
 ### Removed
+
+* The unused `session["params"]` write in `Session_clear`.
 
 
 ## [0.4.2] 2026-09-01
