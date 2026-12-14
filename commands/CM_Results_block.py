@@ -334,7 +334,10 @@ def RunCommand():
             for report in reports:
                 print_report(report)
         table = buffer.getvalue()
-        print("\n" + table)
+        print()
+        # line by line: the Command History drops one large write (a 5 kB print vanished in Rhino 8.37)
+        for line in table.splitlines():
+            print(line)
 
     if output["tag"]:
         print(f"\nTagged {len(blocks)} block(s) with their {key} data (visible in the properties panel).")

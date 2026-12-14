@@ -191,7 +191,9 @@ def RunCommand():
             print_reactions(results, model)
     table = buffer.getvalue()
     if table.strip():
-        print(table)
+        # line by line: the Command History drops one large write (a 5 kB print vanished in Rhino 8.37)
+        for line in table.splitlines():
+            print(line)
         show_report(table, title=f"Results_print — {key}")
 
 
