@@ -298,6 +298,28 @@ def test_history_survives_a_session_rebuilt_between_commands(tmp_path):
     MasonrySession.delete_instance()
 
 
+def test_settings_survive_a_session_rebuilt_after_a_restart(tmp_path):
+    """Triage B22: a recorded setting comes back when the singleton is rebuilt.
+
+    `LazyLoadSession.__new__` sets default settings, so without the override the
+    stored value was never read, and the next `record()` wrote the default over it.
+    """
+    from compas.scene import Scene
+
+    def open_session():
+        MasonrySession.delete_instance()
+        return MasonrySession(basedir=tmp_path, name="test", scene=Scene(context="Rhino"))
+
+    session = open_session()
+    session.settings.blockmodel.scale_forces = 1.7
+    session.record("Session settings")
+
+    session = open_session()
+    assert session.settings.blockmodel.scale_forces == 1.7
+
+    MasonrySession.delete_instance()
+
+
 def test_history_is_capped_at_depth(session):
     """Every record is a full COPY of the data directory, so the cap is what
     keeps a session folder from growing without bound."""

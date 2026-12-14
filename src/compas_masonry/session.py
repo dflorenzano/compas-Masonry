@@ -16,6 +16,35 @@ class MasonrySession(LazyLoadSession):
     # with a real model before raising it.
     _depth = 10
 
+    def __new__(cls, **kwargs):
+        # `LazyLoadSession.__new__` sets `_settings` to a DEFAULT instance, so the
+        # lazy `settings` property never reads `_settings.json`: settings were
+        # written by every `record()` and never read back after a Rhino restart,
+        # and the next record wrote the defaults over them (triage B22). Read the
+        # file once, when the singleton is created.
+        fresh = cls._instance is None
+        instance = super().__new__(cls, **kwargs)
+        if fresh and kwargs.get("settings") is None:
+            instance._load_settings_file()
+        return instance
+
+    def _load_settings_file(self) -> None:
+        """Replace the settings with those in `_settings.json`, if it exists and is valid.
+
+        `dump()` writes `settings.model_dump()`, a plain dict, but `load_settings()`
+        hands that straight to the `settings` setter, which requires a
+        settingsclass instance and raises ValueError. So the instance is built here.
+
+        """
+        import compas
+
+        if not self.settingsfile.exists():
+            return
+        try:
+            self._settings = self.settingsclass(**compas.json_load(self.settingsfile))
+        except ValueError as e:  # pydantic ValidationError; a corrupt file must not block every command
+            print(f"Stored settings not loaded, using the defaults: {e}")
+
     # set a fail message
 
     # =============================================================================
@@ -693,7 +722,6 @@ class MasonrySession(LazyLoadSession):
         4. Rebind every problem to the restored model.
 
         """
-        import compas
 
         self._data.clear()
 
@@ -706,12 +734,7 @@ class MasonrySession(LazyLoadSession):
         for key in self.SESSION_KEYS:
             self.get(key)
 
-        # `dump()` writes `settings.model_dump()`, a plain dict, but `load_settings()`
-        # hands that straight to the `settings` setter, which requires a settingsclass
-        # instance and raises ValueError. So the instance is constructed here rather
-        # than calling load_settings().
-        if self.settingsfile.exists():
-            self._settings = self.settingsclass(**compas.json_load(self.settingsfile))
+        self._load_settings_file()
 
         # Nothing to rebind. A Problem still serializes as a guid REFERENCE to its
         # model, but `Analysis.__from_data__` calls `problem.load_model()` for every
