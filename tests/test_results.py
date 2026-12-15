@@ -23,6 +23,7 @@ from compas_masonry.results import contact_point  # noqa: E402
 from compas_masonry.results import contact_resultants  # noqa: E402
 from compas_masonry.results import face_stresses  # noqa: E402
 from compas_masonry.results import for_model  # noqa: E402
+from compas_masonry.results import force_on  # noqa: E402
 from compas_masonry.results import summary  # noqa: E402
 from compas_masonry.results import support_reactions  # noqa: E402
 from compas_masonry.results import tension_contacts  # noqa: E402
@@ -192,6 +193,20 @@ def test_support_reaction_is_the_same_whichever_block_the_force_is_stored_on(mod
     for force in ((0.0, 0.0, 10.0), (0.0, 0.0, -10.0)):
         reaction = support_reactions(FakeResults(force=force), model)[0][1]
         assert reaction[2] == pytest.approx(10.0)
+
+
+def test_contact_force_is_the_force_on_the_named_block_whichever_block_stores_it():
+    """B04: Results_block, its CSV and Results_print print the force ON a block.
+
+    CRA stores the force of edge (u, v) on v, LMGC90 on u. Both must print the
+    same Fx/Fy/Fz for the same block: block 1 (above) is pushed up by block 0.
+    """
+    centroids = {0: [0.5, 0.5, -0.5], 1: [0.5, 0.5, 0.5]}
+    for force in ((0.0, 0.0, 10.0), (0.0, 0.0, -10.0)):
+        assert force_on(force, 1, 0, centroids) == pytest.approx([0.0, 0.0, 10.0])
+        assert force_on(force, 0, 1, centroids) == pytest.approx([0.0, 0.0, -10.0])
+    # a block without a centroid is left as stored
+    assert force_on((0.0, 0.0, -10.0), 1, 7, centroids) == [0.0, 0.0, -10.0]
 
 
 def test_per_block_displacements_name_each_block_on_its_own():

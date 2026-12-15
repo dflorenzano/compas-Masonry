@@ -32,11 +32,13 @@ from compas_masonry.inputs import choose
 from compas_masonry.results import FORCE_UNIT
 from compas_masonry.results import STRESS_UNIT
 from compas_masonry.results import application_point_report
+from compas_masonry.results import block_centroids
 from compas_masonry.results import block_displacements
 from compas_masonry.results import contact_openings
 from compas_masonry.results import contact_resultants
 from compas_masonry.results import face_stresses
 from compas_masonry.results import for_model
+from compas_masonry.results import force_on
 from compas_masonry.results import summary
 from compas_masonry.results import support_reactions
 from compas_masonry.results import to_force_unit
@@ -91,7 +93,7 @@ def print_summary(key, results, model) -> None:
         print(f"{label:<22}: -" if at is None else f"{label:<22}: {value:.6g}   at {at}")
 
 
-def print_contacts(results) -> None:
+def print_contacts(results, model) -> None:
     resultants = contact_resultants(results)
     if not resultants:
         return warn("This result set carries no contact forces.")
@@ -112,9 +114,14 @@ def print_contacts(results) -> None:
         f"{'Fy [' + FORCE_UNIT + ']':>14}{'Fz [' + FORCE_UNIT + ']':>14}"
         f"{'stress [' + STRESS_UNIT + ']':>16}{'opening':>14}"
     )
-    print("\n" + header)
+    # Fx/Fy/Fz: the force ON the first block of the label, from the second. The
+    # stored vector belongs to either block, depending on the solver (triage B04).
+    centroids = block_centroids(model)
+    print("\nFx, Fy, Fz: force on the first block of the contact, from the second.")
+    print(header)
     print("-" * len(header))
     for _, vector, magnitude, edge in sorted(resultants, key=lambda row: -row[2]):
+        vector = force_on(vector, edge[0], edge[1], centroids)
         label = f"{edge[0]}-{edge[1]}"
         stress = stresses.get(label)
         opening = openings.get(label)
@@ -184,7 +191,7 @@ def RunCommand():
         if scope in ("Summary", "All"):
             print_summary(key, results, model)
         if scope in ("Contacts", "All"):
-            print_contacts(results)
+            print_contacts(results, model)
         if scope in ("Blocks", "All"):
             print_blocks(results, model)
         if scope in ("Reactions", "All"):

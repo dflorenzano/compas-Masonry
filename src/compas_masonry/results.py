@@ -27,6 +27,8 @@ __all__ = [
     "tension_contacts",
     "tension_report",
     "block_displacements",
+    "block_centroids",
+    "force_on",
     "support_reactions",
     "support_reaction_points",
     "application_point",
@@ -543,6 +545,33 @@ def block_displacements(results, model, per_block=False) -> list:
     return out
 
 
+def block_centroids(model) -> dict:
+    """`{node: [x, y, z]}` — the centroid of every block, for `force_on`."""
+    return {block.graphnode: list(block.modelgeometry.centroid()) for block in model.elements()}
+
+
+def force_on(vector, node, other, centroids) -> list:
+    """The contact force between `node` and `other`, as the force ON `node`.
+
+    The stored vector has no fixed owner: for the same edge (u, v) CRA stores the
+    force on v and LMGC90 the force on u (triage B04). So the owner is resolved
+    geometrically, as the compas_dem viewer does: a contact pushes a block away
+    from its neighbour. Every table that prints Fx/Fy/Fz (`Results_block`, its
+    CSV, the `Results_print` contacts) and `support_reactions` use this one rule.
+
+    A block without a centroid returns the vector unchanged.
+    """
+    if node not in centroids or other not in centroids:
+        return list(vector)
+    # ponytail: assumes the contact is net compressive (true for every no-tension
+    # solve); a net-tensile contact from a CRA penalty solve comes out flipped.
+    # Use the backend's stored body if that matters.
+    away = [centroids[node][i] - centroids[other][i] for i in range(3)]
+    if sum(a * f for a, f in zip(away, vector)) >= 0:
+        return list(vector)
+    return [-f for f in vector]
+
+
 def support_reactions(results, model) -> list:
     """[(node, [Rx, Ry, Rz], magnitude), …] — total contact force on each support.
 
@@ -559,7 +588,7 @@ def support_reactions(results, model) -> list:
     the non-support weight, for CRA and for LMGC90.
     """
     blocks = {block.graphnode: block for block in model.elements()}
-    centroids = {node: list(block.modelgeometry.centroid()) for node, block in blocks.items()}
+    centroids = block_centroids(model)
 
     out = []
     for node, block in blocks.items():
@@ -578,12 +607,8 @@ def support_reactions(results, model) -> list:
             if not force:
                 continue
 
-            # ponytail: assumes each support contact is net compressive (true for
-            # every no-tension solve); a net-tensile contact from a CRA penalty
-            # solve would be flipped. Use the backend's stored body if that matters.
-            away = [centroids[other][i] - centroids[node][i] for i in range(3)]
-            sign = 1.0 if sum(a * f for a, f in zip(away, force)) >= 0 else -1.0
-            reaction = [r + sign * f for r, f in zip(reaction, force)]
+            # the support pushes ON the structure: the force on `other`, from `node`
+            reaction = [r + f for r, f in zip(reaction, force_on(force, other, node, centroids))]
             found = True
 
         if found:

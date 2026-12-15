@@ -44,12 +44,14 @@ from compas_masonry.inputs import Options
 from compas_masonry.results import CSV_HEADER
 from compas_masonry.results import FORCE_UNIT
 from compas_masonry.results import STRESS_UNIT
+from compas_masonry.results import block_centroids
 from compas_masonry.results import block_displacements
 from compas_masonry.results import block_result_rows
 from compas_masonry.results import contact_openings
 from compas_masonry.results import contact_resultants
 from compas_masonry.results import face_stresses
 from compas_masonry.results import for_model
+from compas_masonry.results import force_on
 from compas_masonry.results import to_force_unit
 from compas_masonry.results import to_stress_unit
 from compas_masonry.session import MasonrySession as Session
@@ -94,8 +96,12 @@ def selected_blocks(session, model):
     return sorted(set(out))
 
 
-def block_report(node, displacements, stresses, openings, resultants):
-    """Everything known about one block in this result set."""
+def block_report(node, displacements, stresses, openings, resultants, centroids):
+    """Everything known about one block in this result set.
+
+    Fx/Fy/Fz are the force ON this block from the other one (`force_on`): the
+    stored vector belongs to either block, depending on the solver (triage B04).
+    """
     contacts = []
     for _, vector, magnitude, edge in resultants:
         if node not in edge:
@@ -106,7 +112,7 @@ def block_report(node, displacements, stresses, openings, resultants):
             {
                 "with": other,
                 "label": label,
-                "force": vector,
+                "force": force_on(vector, node, other, centroids),
                 "magnitude": magnitude,
                 "stress": stresses.get(label),
                 "opening": openings.get(label),
@@ -296,6 +302,7 @@ def RunCommand():
 
     # derived once for the whole set, then filtered per block
     resultants = contact_resultants(results)
+    centroids = block_centroids(model)
     stresses = {label: value for value, _, label in face_stresses(results)}
     openings = {label: value for value, _, label in contact_openings(results)}
 
@@ -319,7 +326,7 @@ def RunCommand():
 
     reports = []
     for node, guid in blocks:
-        report = block_report(node, displacements, stresses, openings, resultants)
+        report = block_report(node, displacements, stresses, openings, resultants, centroids)
         reports.append(report)
         if output["tag"]:
             tag_block(session, guid, key, report)
