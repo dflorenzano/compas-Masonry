@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * `compas_masonry.results.stored_transformation`: the motion of a block as solved, without the display amplification.
 * `examples/arch.py` and `examples/barrel_vault.py`: headless runs of the GitBook template examples, with equilibrium and LMGC90 checks (`python examples/arch.py`).
 * `environment-release.yml`: the unreleased solver stack this release is tested on, pinned by commit.
+* Session_settings > BlockModel > Show Contact Points (on by default): a point where each contact resultant crosses its face, on the layer `Forces::ContactPoints`.
+* `Results_print` contacts: an `e/e_max` column, where the resultant crosses the contact face (0 at its centre, 1 at its edge).
+* GitBook assets of the Arch and Barrel vault examples: one image and one session file per step, from Rhino runs of the plugin.
 
 ### Changed
 
@@ -40,6 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Ported to the compas_dem Results that store blocks, contacts and contact vertices as tables. Resultants and reactions are drawn at the thrust point compas_dem computes from the vertex forces (else the contact centroid), tension is read from the vertex normal forces, and corner forces draw for every contact type, including LMGC90's edge and point contacts.
 * `Problem_solve` runs CRA and RBE on problems with loads: compas_dem now applies them. A problem with prescribed movements is still refused for CRA and RBE.
 * `Results_print > Blocks` and `Results_block` say that CRA block motions are virtual displacements (the shape of the mechanism), not deformations.
+* Result forces are drawn at `Scale Result Forces` 0.4 by default (was 1.0), so the largest reaction is about a quarter of the span.
+* `Model_blocks > BarrelVault` builds 9 x 4 blocks by default (was 20 x 20, 410 blocks, too slow to solve).
+* The result windows of `Results_print` and `Results_block` widen to fit their tables.
 
 ### Removed
 
