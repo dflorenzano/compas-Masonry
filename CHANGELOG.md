@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * `compas_masonry.forms.report.show_report`: shows a result table in compas_rui's `InfoForm` with a monospace font.
 * `compas_masonry.results.for_model`: splits stored result sets into those solved on a given model and the rest.
+* `compas_masonry.results.force_on` and `block_centroids`: give a contact force as the force on a named block from its neighbour.
 
 ### Changed
 
@@ -29,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * `Results_show`, `Results_block` and `Results_print` skip result sets solved on another model and say which.
 * `Results_show` reports the number of force objects drawn (not "contact resultants"), `Session_import` the number of redrawn objects, and `Results_print` "body" / "bodies".
 * `Results_block` and `Results_print` show their tables in a monospace window as well as in the Command History, where the proportional font misaligns the columns.
+* `Results_block`, its CSV export and the `Results_print` contacts table give Fx, Fy, Fz as the force on the named block from its neighbour. Before, the sign depended on the solver and on the contact: on a symmetric arch, block 1 and block 13 showed opposite vertical forces from their supports.
+* Point loads and result forces (resultants, reactions, self-weight) are drawn to one scale: at `Scale Result Forces` 1.0, the weight of the heaviest block is drawn half as long as the largest block. Equal arrows now mean equal newtons. Result-force arrows are longer than before; lower `Scale Result Forces` if needed.
+* The `Results_block > Isolate` message says that `Session_settings` also restores the view.
+* `Results_print > Blocks` says that LMGC90 displacements are the last time step of the dynamic run, not a converged static state.
 
 ### Removed
 
