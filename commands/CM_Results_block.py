@@ -26,7 +26,8 @@ prompt-chaining this plugin avoids everywhere else:
 - **Isolate** — hide every other block and every result force that does not touch
   a selected one, so the view can be exported as a picture of this block alone.
   Boundary-condition arrows are not filtered (see `isolate`).
-  `Session_redraw` brings the rest back; nothing else does.
+  `Session_redraw` brings the rest back, and so does `Session_settings`, which
+  redraws the scene (triage B11: kept on purpose, the message says so).
 """
 
 import contextlib
@@ -359,7 +360,7 @@ def RunCommand():
 
     if output["isolate"]:
         hidden = isolate(session, model, {node for node, _ in blocks})
-        print(f"Isolated {len(blocks)} block(s); hid {hidden} object(s). Session_redraw restores the view.")
+        print(f"Isolated {len(blocks)} block(s); hid {hidden} object(s). Session_redraw or Session_settings restores the view.")
 
     # last, so the tags and the isolated view are in place behind the window
     if table:
