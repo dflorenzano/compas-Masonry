@@ -93,6 +93,15 @@ def print_summary(key, results, model) -> None:
         print(f"{label:<22}: -" if at is None else f"{label:<22}: {value:.6g}   at {at}")
 
 
+def eccentricity_ratio(results, edge):
+    """`Results.eccentricity_ratio`, or None where compas_dem has none (no normal
+    force, several contacts on one edge)."""
+    try:
+        return results.eccentricity_ratio(edge)
+    except Exception:
+        return None
+
+
 def print_contacts(results, model) -> None:
     resultants = contact_resultants(results)
     if not resultants:
@@ -112,12 +121,13 @@ def print_contacts(results, model) -> None:
     header = (
         f"{'contact':<12}{'|F| [' + FORCE_UNIT + ']':>14}{'Fx [' + FORCE_UNIT + ']':>14}"
         f"{'Fy [' + FORCE_UNIT + ']':>14}{'Fz [' + FORCE_UNIT + ']':>14}"
-        f"{'stress [' + STRESS_UNIT + ']':>16}{'opening':>14}"
+        f"{'stress [' + STRESS_UNIT + ']':>16}{'opening':>14}{'e/e_max':>10}"
     )
     # Fx/Fy/Fz: the force ON the first block of the label, from the second. The
     # stored vector belongs to either block, depending on the solver (triage B04).
     centroids = block_centroids(model)
     print("\nFx, Fy, Fz: force on the first block of the contact, from the second.")
+    print("e/e_max: where the resultant crosses the contact face, 0 at its centre, 1 at its edge.")
     print(header)
     print("-" * len(header))
     for _, vector, magnitude, edge in sorted(resultants, key=lambda row: -row[2]):
@@ -125,11 +135,13 @@ def print_contacts(results, model) -> None:
         label = f"{edge[0]}-{edge[1]}"
         stress = stresses.get(label)
         opening = openings.get(label)
+        ratio = eccentricity_ratio(results, edge)
         print(
             f"{label:<12}{to_force_unit(magnitude):>14.6g}{to_force_unit(vector[0]):>14.6g}"
             f"{to_force_unit(vector[1]):>14.6g}{to_force_unit(vector[2]):>14.6g}"
             f"{('-' if stress is None else format(to_stress_unit(stress), '.6g')):>16}"
             f"{('-' if opening is None else format(opening, '.6g')):>14}"
+            f"{('-' if ratio is None else format(ratio, '.3f')):>10}"
         )
     print(f"{len(resultants)} contact(s).")
 

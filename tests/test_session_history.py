@@ -878,10 +878,12 @@ def test_the_force_layer_tree_matches_the_agreed_grouping():
     own frame); horizontal and vertical hang off Resultants (the same force in
     world axes). X/Y/Z are the world-axis parts of a support reaction and are
     kept off the Interface layer — they share its colour, so on one layer neither
-    could be switched off without the other.
+    could be switched off without the other. ContactPoints (where each resultant
+    crosses its face, v1.0.0) is its own layer, one per `show_*` setting.
     """
     assert MasonrySession.RESULT_FORCE_LAYERS == {
         "resultants": "Forces::Resultants",
+        "contactpoints": "Forces::ContactPoints",
         "horizontal": "Forces::Resultants::Horizontal",
         "vertical": "Forces::Resultants::Vertical",
         "reactions": "Forces::Reactions::Interface",

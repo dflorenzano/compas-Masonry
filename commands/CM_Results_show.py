@@ -206,6 +206,7 @@ def RunCommand():
     # `test_every_force_view_is_counted_as_one` pins this against the settings.
     force_views = (
         force_settings.show_resultants,
+        force_settings.show_contactpoints,
         force_settings.show_reactions,
         force_settings.show_normalforces,
         force_settings.show_frictionforces,

@@ -877,3 +877,35 @@ def test_results_print_shows_the_printed_table_in_the_window(monkeypatch, capsys
     text, title = shown[0]
     assert "26.2461" in text and title == "Results_print — LMGC90_1"
     assert text in capsys.readouterr().out
+
+
+def test_results_print_reports_where_the_resultant_crosses_the_face(capsys):
+    """Triage B37 (v1.0.0): the contacts table gives e/e_max, 0 at the face centre, 1 at its edge.
+
+    One 1 x 1 contact at z = 0 between block 0 (below) and block 1 (above), with
+    vertex normal forces 3, 1, 1, 3 N: the thrust point is at x = 0.25, halfway
+    from the centre (x = 0.5) to the edge (x = 0), so e/e_max = 0.5.
+    """
+    pytest.importorskip("compas_dem")
+    from types import SimpleNamespace
+
+    from compas_dem.problem.results import Results
+
+    results = Results(model_id="model", problem_id="problem")
+    square = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]]
+    forces = [[3.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 0.0, 0.0], [3.0, 0.0, 0.0]]
+    results.add_contact((0, 1), square, [[1, 0, 0]] * 4, [[0, 1, 0]] * 4, forces)
+
+    def block(node, z):
+        return SimpleNamespace(graphnode=node, is_support=False, modelgeometry=SimpleNamespace(centroid=lambda: [0.5, 0.5, z]))
+
+    model = SimpleNamespace(elements=lambda: iter([block(0, -0.5), block(1, 0.5)]))
+
+    printing = load_command(command_path("Results_print"), "results_print")
+    assert printing.eccentricity_ratio(results, (0, 1)) == pytest.approx(0.5)
+
+    printing.print_contacts(results, model)
+    out = capsys.readouterr().out
+    assert "e/e_max" in out
+    row = next(line for line in out.splitlines() if line.startswith("0-1"))
+    assert row.split()[-1] == "0.500"

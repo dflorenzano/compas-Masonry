@@ -18,7 +18,10 @@ def show_report(text: str, title: str) -> None:
 
     from compas_rui.forms import InfoForm
 
-    form = InfoForm(text, title=title)
+    # wide enough for the longest line, so a table row never wraps: ~7.5 px per
+    # character at Monospace(12), plus the margins; InfoForm's own default is 800.
+    longest = max((len(line) for line in text.splitlines()), default=0)
+    form = InfoForm(text, title=title, width=max(800, int(7.5 * longest) + 60))
     for control in form.Children:
         if isinstance(control, Eto.Forms.TextArea):
             control.Font = Eto.Drawing.Fonts.Monospace(12)

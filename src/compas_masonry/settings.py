@@ -22,6 +22,10 @@ class BlockModelSettings(BaseModel):
     # contact force — `resultant_local` in the contact frame, where z is the
     # normal — so turning all three on draws the same force three times.
     show_resultants: bool = Field(default=True, title="Show Contact Resultants")
+    # The point on each contact face where its resultant passes through it (the
+    # thrust point): its offset from the face centre is the eccentricity, the
+    # quantity a masonry check reads (triage B37, added for v1.0.0).
+    show_contactpoints: bool = Field(default=True, title="Show Contact Points")
     show_reactions: bool = Field(default=True, title="Show Reactions")
     show_normalforces: bool = Field(default=False, title="Show Normal Forces")
     show_frictionforces: bool = Field(default=False, title="Show Friction Forces")

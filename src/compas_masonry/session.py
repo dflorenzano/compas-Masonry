@@ -1378,6 +1378,7 @@ class MasonrySession(LazyLoadSession):
     # thing. "Values" is the reaction magnitude tags and predates the split.
     RESULT_FORCE_LAYERS = {
         "resultants": "Forces::Resultants",
+        "contactpoints": "Forces::ContactPoints",
         "horizontal": "Forces::Resultants::Horizontal",
         "vertical": "Forces::Resultants::Vertical",
         "reactions": "Forces::Reactions::Interface",
@@ -2055,6 +2056,8 @@ class MasonrySession(LazyLoadSession):
             # resultant setting says.
             self._draw_decomposition(layers, results, edge, point, scale, settings)
             drawn += self._draw_cornerforces(layers["corners"], results, edge, scale, settings, problem_name, key)
+            if settings.show_contactpoints:
+                drawn += self._draw_contact_point(layers["contactpoints"], results, edge, point, is_reaction, problem_name, key)
 
             # A SUPPORT contact draws no resultant of its own. The same force is
             # drawn once per support by the reaction pass after this loop, summed
@@ -2601,6 +2604,36 @@ class MasonrySession(LazyLoadSession):
                 drawn += 1
 
         return drawn
+
+    def _draw_contact_point(self, layer, results, edge, point, is_reaction, problem_name=None, key=None) -> int:
+        """Mark where a contact's resultant passes through its face: the thrust point.
+
+        `point` is `results.application_point`, so the mark sits exactly in the
+        middle of the resultant line drawn for the same contact. The eccentricity
+        ratio (0 at the face centre, 1 at its edge) goes on the object as User
+        Text, as it reads in Results_print. Red on a support contact, as the
+        reaction drawn there. Returns 1 if a point was added.
+        """
+        import Rhino  # type: ignore
+        import scriptcontext as sc  # type: ignore
+
+        try:
+            ratio = results.eccentricity_ratio(edge)
+        except Exception:
+            ratio = None
+        attributes = self._result_attributes(
+            layer,
+            color=self.COLOR_REACTION if is_reaction else self.COLOR_FORCE,
+            params={
+                "problem": problem_name,
+                "result_key": key,
+                "result_kind": "contact_point",
+                "edge": list(edge),
+                "eccentricity_ratio": ratio,
+            },
+        )
+        guid = sc.doc.Objects.AddPoint(Rhino.Geometry.Point3d(*point), attributes)
+        return 0 if guid is None else 1
 
     def _draw_centred_line(self, layer, point, vector, color=None, params=None):
         """Draw a force resultant as a line centred on `point`, spanning ±v/2."""
