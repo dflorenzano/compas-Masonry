@@ -12,6 +12,10 @@ In this example we build a semicircular arch of 15 stone blocks from the `Arch` 
 
 Create the blocks from the arch template with its defaults: rise 3 m, span 6 m, thickness 0.5 m, depth 0.5 m and 15 blocks. See [1a. Blocks](../../manual/1-model/blocks.md).
 
+<figure><img src="../../.gitbook/assets/examples_arch_1_input1.png" alt=""><figcaption><p>Choose Arch in the BlockModel list (macOS)</p></figcaption></figure>
+
+<figure><img src="../../.gitbook/assets/examples_arch_1_input2.png" alt=""><figcaption><p>The Arch options with their defaults (macOS)</p></figcaption></figure>
+
 <figure><img src="../../.gitbook/assets/examples_arch_1.png" alt=""><figcaption><p>The 15 blocks of the arch (macOS)</p></figcaption></figure>
 
 {% file src="../../.gitbook/assets/examples_arch_1.json" %}
@@ -21,6 +25,10 @@ Create the blocks from the arch template with its defaults: rise 3 m, span 6 m, 
 **Command:** `CM_Model_contacts`
 
 Find the contacts between the blocks with the default tolerance (0.001) and minimum area (0.01). The arch has 14 contacts, one between each pair of neighbouring blocks. Contacts are not drawn by default: switch on `CM_Session_settings` > `BlockModel` > `Show Contacts` to see them, as here. See [1b. Contacts](../../manual/1-model/contacts.md).
+
+<figure><img src="../../.gitbook/assets/examples_arch_2_input1.png" alt=""><figcaption><p>Contact detection with the default tolerance and minimum area (macOS)</p></figcaption></figure>
+
+<figure><img src="../../.gitbook/assets/examples_arch_2_input2.png" alt=""><figcaption><p><code>CM_Session_settings</code> &gt; <code>BlockModel</code>: Show Contacts ticked (macOS)</p></figcaption></figure>
 
 <figure><img src="../../.gitbook/assets/examples_arch_2.png" alt=""><figcaption><p>The 14 contact faces, drawn in the Ghosted display mode (macOS)</p></figcaption></figure>
 
@@ -32,6 +40,12 @@ Find the contacts between the blocks with the default tolerance (0.001) and mini
 
 Create a limestone material (density 2200 kg/m³) and assign it to all blocks. The solvers compute the weight of every block from its volume and density. See [1d. Materials](../../manual/1-model/materials.md).
 
+<figure><img src="../../.gitbook/assets/examples_arch_3_input1.png" alt=""><figcaption><p>New material: Stone, Predefined (macOS)</p></figcaption></figure>
+
+<figure><img src="../../.gitbook/assets/examples_arch_3_input2.png" alt=""><figcaption><p>Choose LIMESTONE (macOS)</p></figcaption></figure>
+
+<figure><img src="../../.gitbook/assets/examples_arch_3_input3.png" alt=""><figcaption><p>Assign the material to all blocks (macOS)</p></figcaption></figure>
+
 <figure><img src="../../.gitbook/assets/examples_arch_3.png" alt=""><figcaption><p>All blocks carry the LIMESTONE material (macOS)</p></figcaption></figure>
 
 {% file src="../../.gitbook/assets/examples_arch_3.json" %}
@@ -41,6 +55,8 @@ Create a limestone material (density 2200 kg/m³) and assign it to all blocks. T
 **Command:** `CM_Model_supports` > `Add`
 
 Select the two springing blocks at the ends of the arch. Supports are fixed: they carry the arch and their own weight goes straight to the ground. See [1c. Supports](../../manual/1-model/supports.md).
+
+<figure><img src="../../.gitbook/assets/examples_arch_4_input.png" alt=""><figcaption><p>Select the two springing blocks, then press Enter (macOS)</p></figcaption></figure>
 
 <figure><img src="../../.gitbook/assets/examples_arch_4.png" alt=""><figcaption><p>The two supports, drawn in red (macOS)</p></figcaption></figure>
 
@@ -52,6 +68,8 @@ Select the two springing blocks at the ends of the arch. Supports are fixed: the
 
 Create a problem, `Problem_1`. A problem holds what is asked of the model: the contact law, the solver and any loads. This arch carries its self-weight only, so no loads are added. See [2a. Create Problem](../../manual/2-problem/create.md).
 
+<figure><img src="../../.gitbook/assets/examples_arch_5_input.png" alt=""><figcaption><p>Name the problem (macOS)</p></figcaption></figure>
+
 <figure><img src="../../.gitbook/assets/examples_arch_5.png" alt=""><figcaption><p>Problem_1 is created (macOS)</p></figcaption></figure>
 
 {% file src="../../.gitbook/assets/examples_arch_5.json" %}
@@ -60,7 +78,9 @@ Create a problem, `Problem_1`. A problem holds what is asked of the model: the c
 
 **Command:** `CM_Problem_contactlaw`
 
-Keep the defaults: Mohr-Coulomb friction with a friction angle of 35° (μ = 0.70), no cohesion and no tensile strength. See [2b. Contact Law](../../manual/2-problem/contact-law.md).
+Keep the defaults: Mohr-Coulomb friction with a friction angle of 35° (μ = 0.70), no cohesion, no tensile strength, and the joint stiffnesses kn = 1 × 10¹¹ Pa and kt = 7 × 10¹⁰ Pa. See [2b. Contact Law](../../manual/2-problem/contact-law.md).
+
+<figure><img src="../../.gitbook/assets/examples_arch_6_input.png" alt=""><figcaption><p>The contact law with its defaults (macOS)</p></figcaption></figure>
 
 <figure><img src="../../.gitbook/assets/examples_arch_6.png" alt=""><figcaption><p>The contact law is set; the model does not change (macOS)</p></figcaption></figure>
 
@@ -72,6 +92,8 @@ Keep the defaults: Mohr-Coulomb friction with a friction angle of 35° (μ = 0.7
 
 Choose LMGC90 with its defaults (duration 1 s, 100 steps). LMGC90 returns contact forces and block displacements. CRA and RBE solve the same arch too: they give the same vertical reactions, but another thrust (CRA 9.93 kN, RBE 11.26 kN, LMGC90 11.30 kN), because an arch on two supports has many states of equilibrium and each solver finds a different one. See [2c. Solver](../../manual/2-problem/solver.md).
 
+<figure><img src="../../.gitbook/assets/examples_arch_7_input.png" alt=""><figcaption><p>Choose LMGC90 and keep its defaults (macOS)</p></figcaption></figure>
+
 <figure><img src="../../.gitbook/assets/examples_arch_7.png" alt=""><figcaption><p>LMGC90 is the solver of Problem_1 (macOS)</p></figcaption></figure>
 
 {% file src="../../.gitbook/assets/examples_arch_7.json" %}
@@ -81,6 +103,8 @@ Choose LMGC90 with its defaults (duration 1 s, 100 steps). LMGC90 returns contac
 **Command:** `CM_Problem_solve`
 
 Solve the problem. The result set is stored on the problem with the solver name and the time it ran (`LMGC90_<date>`); nothing is drawn yet. See [3. Solve](../../manual/3-solve.md).
+
+<figure><img src="../../.gitbook/assets/examples_arch_8_log.png" alt=""><figcaption><p>The Command History after the solve (macOS)</p></figcaption></figure>
 
 <figure><img src="../../.gitbook/assets/examples_arch_8.png" alt=""><figcaption><p>The arch after the solve: the result is stored, not drawn (macOS)</p></figcaption></figure>
 
@@ -92,6 +116,8 @@ Solve the problem. The result set is stored on the problem with the solver name 
 
 Draw the contact forces. Each green line is the resultant at a joint, centred on the point where it crosses the joint; these contact points trace the line of thrust. The red arrows are the support reactions, 26.25 kN each: their vertical parts carry the 47.40 kN weight of the free blocks and their horizontal parts are the 11.30 kN thrust. See [4a. Show Results](../../manual/4-results/show.md).
 
+<figure><img src="../../.gitbook/assets/examples_arch_9_input.png" alt=""><figcaption><p>Choose Forces (macOS)</p></figcaption></figure>
+
 <figure><img src="../../.gitbook/assets/examples_arch_9.png" alt=""><figcaption><p>Contact resultants, contact points and support reactions (macOS)</p></figcaption></figure>
 
 {% file src="../../.gitbook/assets/examples_arch_9.json" %}
@@ -101,6 +127,8 @@ Draw the contact forces. Each green line is the resultant at a joint, centred on
 **Command:** `CM_Results_print` > `All`
 
 Print the result set. The contacts table gives each force as the force on the first block of the contact from the second, and `e/e_max` says where the resultant crosses the joint: 0 at its centre, 1 at its edge. Here the thrust comes closest to the edge at the crown joints (0.76) and passes near the centre at joints 4-5 and 9-10 (0.01). See [4b. Print Results](../../manual/4-results/print.md).
+
+<figure><img src="../../.gitbook/assets/examples_arch_10_input.png" alt=""><figcaption><p>Choose All (macOS)</p></figcaption></figure>
 
 <figure><img src="../../.gitbook/assets/examples_arch_10.png" alt=""><figcaption><p>The summary and the contacts table of the result set (macOS)</p></figcaption></figure>
 
