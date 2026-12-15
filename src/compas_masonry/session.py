@@ -1110,9 +1110,9 @@ class MasonrySession(LazyLoadSession):
     # add/remove/modify only need to mutate the Problem and redraw.
 
     # Display scales live in settings.blockmodel so they are tunable in
-    # Session_settings. Applied loads use the same geometry-relative scale as
-    # result forces; prescribed displacements are normalised independently
-    # because their unit is metres rather than newtons.
+    # Session_settings. Point loads use the same force scale as result forces
+    # (`_force_scale`); surface loads, moments and prescribed displacements are
+    # normalised independently because their units are not newtons.
 
     @property
     def problems(self) -> dict:
@@ -1602,13 +1602,14 @@ class MasonrySession(LazyLoadSession):
         displacement_factor = self.settings.blockmodel.scale_displacement_arrows
         gravity_scale = self.settings.blockmodel.scale_gravity
 
-        # Forces, tractions, moments, translations and rotations have different
-        # physical dimensions. Normalise each family independently so its
-        # largest glyph spans half the largest block at a relative scale of 1.
-        point_load_scale = self._relative_vector_scale(
-            (bc.force for bc in loads if type(bc).__name__ == "PointLoad" and not is_moment(bc)),
+        # Point loads are newtons and share `_force_scale` with the result forces
+        # (triage B05). Tractions, moments, translations and rotations have other
+        # physical dimensions: each of those families is normalised on its own so
+        # its largest glyph spans half the largest block at a relative scale of 1.
+        point_load_scale = self._force_scale(
             model,
             force_factor,
+            fallback=[bc.force for bc in loads if type(bc).__name__ == "PointLoad" and not is_moment(bc)],
         )
         surface_load_scale = self._relative_vector_scale(
             (bc.load for bc in loads if type(bc).__name__ == "SurfaceLoad"),
@@ -1953,10 +1954,11 @@ class MasonrySession(LazyLoadSession):
         matching the contact class) and the resultant as a line **centred** on
         the contact point, so its direction reads without an arrowhead.
 
-        Scaling follows the tested reference viewer (see the plan): at
-        `settings.blockmodel.scale_forces == 1.0` the largest resultant in this
-        result set is drawn half as long as the biggest block is wide. That is
-        relative, not m-per-N, so forces show up whatever the model units are.
+        Scaling (`_force_scale`, triage B05): at
+        `settings.blockmodel.scale_forces == 1.0` the weight of the heaviest
+        block is drawn half as long as the biggest block is wide, and applied
+        point loads use the same factor. That is relative, not m-per-N, so
+        forces show up whatever the model units are.
 
         Returns
         -------
@@ -2006,15 +2008,15 @@ class MasonrySession(LazyLoadSession):
         if largest <= 0:
             return 0
 
-        # dimensionless -> absolute: the biggest force spans half the biggest block.
+        # dimensionless -> absolute: the heaviest block's weight spans half the
+        # biggest block, the same factor the point loads use (`_force_scale`,
+        # triage B05).
         #
         # BUG 1, fixed 2026-08-31 in `_max_block_size` — the yardstick used to be
         # the AXIS-ALIGNED bounding box diagonal, so rotating a model rescaled
         # every arrow in it. It is the block's own diameter now, which is invariant
-        # under placement. Read that method before changing anything here: the
-        # 0.5 factor and the choice of measure together set how a force here
-        # compares with the same force in the compas_dem viewer.
-        scale = self.settings.blockmodel.scale_forces * 0.5 * self._max_block_size(model) / largest
+        # under placement. Read that method before changing anything here.
+        scale = self._force_scale(model, self.settings.blockmodel.scale_forces, fallback=[v for _, v, _, _ in resultants])
 
         # A resultant on a contact with a support block IS that support's
         # reaction, so it is drawn red rather than green — the two read very
@@ -2694,6 +2696,45 @@ class MasonrySession(LazyLoadSession):
                     distance = sum((b - a) ** 2 for a, b in zip(first, second)) ** 0.5
                     largest = max(largest, distance)
         return largest or 1.0
+
+    def _max_block_weight(self, model=None) -> float:
+        """Largest block self-weight [N], or 0.0 when no block has a mass.
+
+        Mass from compas_dem's own `_element_mass`, as `_draw_selfweight` reads
+        it, so the reference force is the weight the solver applies.
+        """
+        from compas_dem.analysis.resolve import _element_mass
+
+        model = model or self.model
+        largest = 0.0
+        for block in model.elements():
+            try:
+                mass = _element_mass(block)
+            except (ValueError, TypeError):
+                continue  # no material or no density: Problem_solve reports it
+            largest = max(largest, float(mass or 0.0) * 9.81)
+        return largest
+
+    def _force_scale(self, model=None, factor=1.0, fallback=()) -> float:
+        """N -> drawn length, ONE factor for every force in newtons (triage B05).
+
+        Point loads, contact resultants, support reactions and self-weight all
+        use it, so equal arrows mean equal newtons across loads and results. At
+        ``factor == 1.0`` the weight of the heaviest block is drawn half as long
+        as the largest block diameter (`_max_block_size`). The reference does not
+        depend on the solve, so a result set and the loads it was solved with
+        draw to the same scale.
+
+        Until 2026-12-15 each family was normalised to its own largest vector: a
+        10 kN load drew 0.490 m and a 10 kN result force 0.101 m on the S0 arch.
+
+        A model with no mass (no material yet) falls back to the largest vector
+        of `fallback`, the old per-family scale.
+        """
+        reference = self._max_block_weight(model)
+        if reference <= 0.0:
+            return self._relative_vector_scale(fallback, model, factor)
+        return float(factor) * 0.5 * self._max_block_size(model) / reference
 
     def _relative_vector_scale(self, vectors, model=None, factor=1.0) -> float:
         """Scale vectors relative to the largest block in the model.

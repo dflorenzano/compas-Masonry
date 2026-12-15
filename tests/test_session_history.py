@@ -1046,6 +1046,39 @@ def test_an_empty_model_still_gives_a_usable_yardstick():
     assert MasonrySession._max_block_size(None, _SizedModel([])) == 1.0
 
 
+class _WeighedBlock(_SizedBlock):
+    def __init__(self, points, mass):
+        super().__init__(points)
+        self.mass = mass
+
+
+def test_loads_and_result_forces_share_one_scale():
+    """B05: equal newtons draw equal lengths, for loads and for results.
+
+    Each family used to be normalised to its own largest vector, so on S0 a
+    10 kN load drew 0.490 m and a 10 kN result force 0.101 m. Now the reference
+    is the heaviest block's weight, whatever the forces are.
+    """
+    model = _SizedModel([_WeighedBlock(_unit_cube(), 100.0), _WeighedBlock(_unit_cube(), 50.0)])
+    session = object.__new__(MasonrySession)  # no session setup: only the scale methods run
+
+    loads = session._force_scale(model, 1.0, fallback=[[0.0, 0.0, -10000.0]])
+    results = session._force_scale(model, 1.0, fallback=[[0.0, 0.0, 48300.0]])
+
+    assert loads == pytest.approx(results)
+    # the 981 N heaviest block spans half the sqrt(3) diameter
+    assert 981.0 * loads == pytest.approx(0.5 * 3**0.5)
+
+
+def test_a_model_without_mass_falls_back_to_the_largest_vector():
+    model = _SizedModel([_WeighedBlock(_unit_cube(), 0.0)])
+    session = object.__new__(MasonrySession)  # no session setup: only the scale methods run
+
+    scale = session._force_scale(model, 1.0, fallback=[[0.0, 0.0, -10.0]])
+
+    assert 10.0 * scale == pytest.approx(0.5 * 3**0.5)
+
+
 def test_horizontal_and_vertical_are_drawn_only_when_asked_for():
     """They are support-reaction views now, not per-contact ones.
 

@@ -108,18 +108,20 @@ class BlockModelSettings(BaseModel):
     # are meant to be compared in.
     scale_selfweight: float = Field(default=1.0, ge=1e-6, le=1e3, title="Scale Selfweight (relative)")
 
-    # Problem boundary-condition display scales. Load arrows use
-    # `scale_forces`, so applied loads and result forces share the same
-    # geometry-relative convention. Displacements have different physical
-    # units and therefore use an independent relative multiplier.
+    # Problem boundary-condition display scales. Point-load arrows use
+    # `scale_forces` and the same N -> length factor as the result forces
+    # (`MasonrySession._force_scale`, triage B05), so equal arrows mean equal
+    # newtons. Surface loads, moments and displacements have other physical
+    # units and are each normalised on their own.
     scale_gravity: float = Field(default=0.1, ge=1e-6, le=1e3, title="Scale Gravity (m per m/s2)")
     scale_displacement_arrows: float = Field(default=1.0, ge=1e-6, le=1e3, title="Scale Displacement Arrows (relative)")
     scale_displacement: float = Field(default=1.0, ge=1e-6, le=1e6, title="Scale Result Displacements")
 
-    # Contact force results. DIMENSIONLESS, unlike the scales above: at 1.0 the
-    # largest resultant of a result set is drawn half as long as the biggest
-    # block is wide, so forces are visible without per-model tuning whatever
-    # the units are. See MasonrySession.draw_result_forces.
+    # Forces in newtons (point loads, contact resultants, reactions, self-weight).
+    # DIMENSIONLESS, unlike the scales above: at 1.0 the weight of the heaviest
+    # block is drawn half as long as the biggest block is wide, so forces are
+    # visible without per-model tuning whatever the units are. See
+    # MasonrySession._force_scale.
     scale_forces: float = Field(default=1.0, ge=1e-6, le=1e3, title="Scale Result Forces (relative)")
 
     # `tol_contacts` / `amin_contacts` were merged into these on 2026-08-20.
