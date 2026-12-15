@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+* compas_tna and compas_tno from the requirements, with the TNA form-diagram scene object and the `FormDiagram` / `Envelope` sections of `Session_settings`. TNA ships with RhinoVAULT. Stored settings files that still hold those sections load as before.
 * The unused `session["params"]` write in `Session_clear`.
 
 

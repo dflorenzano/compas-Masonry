@@ -63,8 +63,6 @@ def RunCommand():
         # the top-level settings (autoupdate, autosave, dialog_input); the
         # nested sections below are skipped by both renderers
         "Input": session.settings,
-        "FormDiagram": session.settings.formdiagram,
-        "Envelope": session.settings.envelope,
         "BlockModel": session.settings.blockmodel,
     }
 
@@ -88,27 +86,6 @@ def RunCommand():
     # nothing; redrawing would end a Results_block isolation (triage B44).
     if not changed:
         return
-
-    show_intrados = session.settings.envelope.show_intrados
-    show_middle = session.settings.envelope.show_middle
-    show_extrados = session.settings.envelope.show_extrados
-    show_fill = session.settings.envelope.show_fill
-
-    intradosobj = session.scene.find_by_name("Intrados")
-    if intradosobj:
-        intradosobj.show = show_intrados
-
-    middleobj = session.scene.find_by_name("Middle")
-    if middleobj:
-        middleobj.show = show_middle
-
-    extradosobj = session.scene.find_by_name("Extrados")
-    if extradosobj:
-        extradosobj.show = show_extrados
-
-    fillobj = session.scene.find_by_name("Fill")
-    if fillobj:
-        fillobj.show = show_fill
 
     session.redraw()
 

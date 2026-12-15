@@ -22,10 +22,9 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 COMMANDS = ROOT / "commands"
 
-# TNA is deliberately outside the history: its envelope and form diagram are drawn
-# inline by those commands rather than through the session, so a restore has
-# nothing to call. See temp/status_open_decisions.md §7.10.
-EXCLUDED = {"CM_TNA_analysis.py", "CM_TNA_blockexport.py", "CM_TNA_envelope.py", "CM_TNA_formdiagram.py", "CM_TNA_loads.py", "CM_TNA_supports.py"}
+# Commands deliberately outside the history. Empty since the TNA commands were
+# removed (release v1.0.0): they drew inline rather than through the session.
+EXCLUDED = set()
 
 # Session_clear empties everything and calls `clear_history()` instead: records
 # pointing at a model the user has just deleted are worse than no records.

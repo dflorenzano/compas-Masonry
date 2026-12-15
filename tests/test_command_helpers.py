@@ -815,10 +815,8 @@ def test_session_settings_records_only_when_confirmed(monkeypatch, confirmed, re
     command = load_command(command_path("Session_settings"), "session_settings")
 
     calls = []
-    envelope = SimpleNamespace(show_intrados=True, show_middle=False, show_extrados=True, show_fill=True)
     session = SimpleNamespace(
-        settings=SimpleNamespace(formdiagram=None, envelope=envelope, blockmodel=None),
-        scene=SimpleNamespace(find_by_name=lambda name: None),
+        settings=SimpleNamespace(blockmodel=None),
         redraw=lambda: calls.append("redraw"),
         record=lambda name: calls.append(name),
     )

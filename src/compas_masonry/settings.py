@@ -4,31 +4,6 @@ from pydantic import Field
 from compas_session.settings import Settings
 
 
-class FormDiagramSettings(BaseModel):
-    show_reactions: bool = Field(default=True, title="Show Reactions")
-    show_pipes: bool = Field(default=False, title="Show Pipes")
-    show_loads: bool = Field(default=True, title="Show Loads")
-    show_bounds: bool = Field(default=False, title="Show Bounds")
-    show_cracks: bool = Field(default=False, title="Show Cracks")
-    show_labels: bool = Field(default=False, title="Show Labels")
-
-    scale_reactions: float = Field(default=0.01, ge=1e-6, le=1e3, title="Scale Reactions")
-    scale_pipes: float = Field(default=0.01, ge=1e-6, le=1e3, title="Scale Pipes")
-    scale_loads: float = Field(default=0.1, ge=1e-6, le=1e3, title="Scale Loads")
-
-    tol_vectors: float = Field(default=1e-3, ge=1e-6, le=1e3, title="Tolerance Vectors")
-    tol_pipes: float = Field(default=1e-2, ge=1e-6, le=1e3, title="Tolerance Pipes")
-
-    crack_radius: float = Field(default=0.1, ge=0.01, le=100, title="Crack Radius")
-
-
-class EnvelopeSettings(BaseModel):
-    show_intrados: bool = Field(default=True, title="Show Intrados")
-    show_middle: bool = Field(default=False, title="Show Middle")
-    show_extrados: bool = Field(default=True, title="Show Extrados")
-    show_fill: bool = Field(default=True, title="Show Fill")
-
-
 class BlockModelSettings(BaseModel):
     # What `draw_model` puts in the document. Contacts and interactions default
     # off because they are only meaningful after Model_contacts has run, and on a
@@ -148,6 +123,8 @@ class MasonrySettings(Settings):
     # compas_cra 0.8.0 runs IPOPT in-process (`compas_cra._native`) and consults
     # no PATH at all, so the setting had nothing left to configure.
 
-    formdiagram: FormDiagramSettings = FormDiagramSettings()
-    envelope: EnvelopeSettings = EnvelopeSettings()
+    # `formdiagram` and `envelope` (TNA display settings) were removed for v1.0.0
+    # with the TNA commands. A stored `_settings.json` that still has them loads:
+    # pydantic ignores unknown keys.
+
     blockmodel: BlockModelSettings = BlockModelSettings()

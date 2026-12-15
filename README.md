@@ -28,8 +28,6 @@ COMPAS-Masonry uses the following COMPAS packages:
 * [compas_model](https://github.com/blockresearchgroup/compas_model)
 * [compas_rui](https://github.com/blockresearchgroup/compas_rui)
 * [compas_session](https://github.com/blockresearchgroup/compas_session)
-* [compas_tna](https://github.com/blockresearchgroup/compas_tna)
-* [compas_tno](https://github.com/blockresearchgroup/compas_tno)
 
 After installing COMPAS-Masonry with Yak, these requirements will be installed automatically if necessary.
 The tool might be unresponsive during this process, which might take up to 1 or 2 mins.
@@ -89,7 +87,6 @@ stage they belong to:
 | **Model** | `CM_Model_blocks`, `CM_Model_contacts`, `CM_Model_supports`, `CM_Model_material`, `CM_Model_materialassign` |
 | **Problem** | `CM_Problem_create`, `CM_Problem_contactlaw`, `CM_Problem_setsolver`, `CM_Problem_loads`, `CM_Problem_displacements`, `CM_Problem_solve` |
 | **Results** | `CM_Results_show`, `CM_Results_print`, `CM_Results_block` |
-| **TNA** | `CM_TNA_envelope`, `CM_TNA_formdiagram`, `CM_TNA_supports`, `CM_TNA_loads`, `CM_TNA_analysis`, `CM_TNA_blockexport` |
 
 A typical run goes left to right through those groups: build the model, compute
 its contacts, mark supports, assign a material, create a problem with a contact
