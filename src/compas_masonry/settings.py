@@ -101,7 +101,13 @@ class BlockModelSettings(BaseModel):
     # block is drawn half as long as the biggest block is wide, so forces are
     # visible without per-model tuning whatever the units are. See
     # MasonrySession._force_scale.
-    scale_forces: float = Field(default=1.0, ge=1e-6, le=1e3, title="Scale Result Forces (relative)")
+    #
+    # Default 0.4 (PLAN_release_v1 D14, 2026-12-15): a support reaction of an arch
+    # or vault is 7-11 heaviest-block weights (Arch 7.20, Barrel vault 10.66), so
+    # at 1.0 it was drawn 3.5-4 m long on a 6 m span, taller than the arch. At 0.4
+    # the largest arrow is about a quarter of the span and the contact resultants
+    # read in proportion to it.
+    scale_forces: float = Field(default=0.4, ge=1e-6, le=1e3, title="Scale Result Forces (relative)")
 
     # `tol_contacts` / `amin_contacts` were merged into these on 2026-08-20.
     # They were an identical second pair, two rows away in the same dialog and
