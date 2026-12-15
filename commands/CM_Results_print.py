@@ -145,6 +145,10 @@ def print_blocks(results, model) -> None:
     for magnitude, translation, _, label in sorted(moved, key=lambda row: -row[0]):
         print(f"{label:<20}{magnitude:>14.6g}{translation[0]:>14.6g}{translation[1]:>14.6g}{translation[2]:>14.6g}")
     print(f"{len(moved)} moved {'body' if len(moved) == 1 else 'bodies'}.")
+    # Triage B40: LMGC90 is a dynamic solve and these are its LAST time step, not
+    # a converged static state; a planar arch can show an out-of-plane uy there.
+    if results.metadata.get("solver") == "LMGC90":
+        print("LMGC90: displacements at the last time step of the dynamic run, not a converged static state.")
 
 
 def print_reactions(results, model) -> None:
