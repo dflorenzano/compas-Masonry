@@ -62,6 +62,3 @@ and they are not yet available. They are installed in a separate virtual environ
 Installing the packages (and their dependencies) may take some time the first time, so don't worry if nothing appears immediately.
 {% endhint %}
 
-{% hint style="warning" %}
-**To do:** the repository README says the environment is named `COMPAS-Masonry`, but every command header declares `# venv: brg-csd`. Fix the README.
-{% endhint %}

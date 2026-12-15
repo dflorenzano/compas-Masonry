@@ -10,7 +10,14 @@ build-backend = "setuptools.build_meta"
 name = "compas_masonry"
 description = "COMPAS Masonry is a masonry assessment toolbox for Rhino based on the COMPAS framework."
 keywords = []
-authors = [{ name = "tom van mele", email = "tom.v.mele@gmail.com" }]
+# Same list and order as CITATION.cff and .zenodo.json; keep the three in step.
+authors = [
+  { name = "Tom Van Mele", email = "tom.v.mele@gmail.com" },
+  { name = "Daniele Florenzano" },
+  { name = "Ricardo Maia Avelino" },
+  { name = "Alessandro Dell'Endice" },
+  { name = "Juney Lee" },
+]
 license = { file = "LICENSE" }
 readme = "README.md"
 requires-python = ">=3.9"
@@ -29,11 +36,11 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://blockresearchgroup.github.io/compas_masonry"
-Documentation = "https://blockresearchgroup.github.io/compas_masonry"
-Repository = "https://github.com/blockresearchgroup/compas_masonry"
-Changelog = "https://github.com/blockresearchgroup/compas_masonry/blob/main/CHANGELOG.md"
-Issues = "https://github.com/blockresearchgroup/compas_masonry/issues"
+Homepage = "https://blockresearchgroup.gitbook.io/compas-masonry"
+Documentation = "https://blockresearchgroup.gitbook.io/compas-masonry"
+Repository = "https://github.com/BlockResearchGroup/compas-Masonry"
+Changelog = "https://github.com/BlockResearchGroup/compas-Masonry/blob/main/CHANGELOG.md"
+Issues = "https://github.com/BlockResearchGroup/compas-Masonry/issues"
 Forum = "https://forum.compas-framework.org/"
 
 # ============================================================================
@@ -89,10 +96,17 @@ doctest_optionflags = [
 # ============================================================================
 
 [tool.bumpversion]
-current_version = "0.4.2"
+current_version = "1.0.0"
 message = "Bump version to {new_version}"
 commit = true
 tag = true
+
+# CHANGELOG first: without a "## Unreleased" section the bump stops before it
+# has written any other file.
+[[tool.bumpversion.files]]
+filename = "CHANGELOG.md"
+search = "## Unreleased"
+replace = "## [{new_version}] {now:%Y-%m-%d}"
 
 [[tool.bumpversion.files]]
 filename = "src/compas_masonry/__init__.py"
@@ -100,9 +114,9 @@ search = "{current_version}"
 replace = "{new_version}"
 
 [[tool.bumpversion.files]]
-filename = "CHANGELOG.md"
-search = "Unreleased"
-replace = "[{new_version}] {now:%Y-%m-%d}"
+filename = "COMPAS-Masonry.rhproj"
+search = "\"version\": \"{current_version}\""
+replace = "\"version\": \"{new_version}\""
 
 # ============================================================================
 # replace setup.cfg

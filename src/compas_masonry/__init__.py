@@ -1,3 +1,3 @@
-__version__ = "0.4.2"
+__version__ = "1.0.0"
 
 __all_plugins__ = ["compas_masonry.scene"]

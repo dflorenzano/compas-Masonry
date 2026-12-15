@@ -8,7 +8,7 @@
   "id": "4384e04f-2997-429b-b3fc-53e7fe78703e",
   "identity": {
     "name": "COMPAS-Masonry",
-    "version": "0.5.2",
+    "version": "1.0.0",
     "publisher": {
       "email": "tom.v.mele@gmail.com",
       "name": "Tom Van Mele",
@@ -18,7 +18,7 @@
     "description": "COMPAS Masonry is a plugin for Rhino for the assessment of masonry structures. The current version of this plugin is based on COMPAS 2 and is available for Rhino 8.",
     "copyright": "ETH Zurich - Block Research Group",
     "license": "MIT",
-    "url": "https://blockresearchgroup.gitbook.io/compas-Masonry"
+    "url": "https://blockresearchgroup.gitbook.io/compas-masonry"
   },
   "settings": {
     "buildPath": "build/",

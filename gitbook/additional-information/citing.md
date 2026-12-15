@@ -1,17 +1,17 @@
 # Citing COMPAS Masonry
 
-COMPAS Masonry is freely available under the MIT License. If you use COMPAS Masonry for any projects, publications or other applications, please cite:
+COMPAS Masonry is freely available under the MIT License. If you use COMPAS Masonry for any projects, publications or other applications, please cite it. The same entry is in [`CITATION.cff`](https://github.com/BlockResearchGroup/compas-Masonry/blob/main/CITATION.cff) (GitHub: *Cite this repository*).
 
 ```bibtex
 @misc{compas-masonry,
     title  = {{COMPAS Masonry}},
-    author = {},
-    year   = {},
-    doi    = {10.5281/zenodo.},
+    author = {Van Mele, Tom and Florenzano, Daniele and Maia Avelino, Ricardo and Dell'Endice, Alessandro and Lee, Juney},
+    year   = {2026},
+    version = {1.0.0},
     url    = {https://github.com/BlockResearchGroup/compas-Masonry},
 }
 ```
 
 {% hint style="warning" %}
-**To do:** authors, year and the Zenodo concept DOI after the first Zenodo release (see `temp/wiki_zenodo_gitbook.md`). Cite the version DOI for a specific version.
+**To do:** the Zenodo concept DOI after the first Zenodo release. Cite the version DOI for a specific version.
 {% endhint %}

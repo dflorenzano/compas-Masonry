@@ -1,13 +1,9 @@
 # COMPAS Masonry
 
-> [!WARNING]
-> This plugin is under active development,
-> and its functionality will frequently change.
-
-![COMPAS Masonry](compas-Masonry.png)
+![COMPAS Masonry](gitbook/.gitbook/assets/compas-masonry-hero.png)
 
 COMPAS Masonry is a plugin for Rhino for the assessment of masonry structures,
-and for the stability analsis of Discrete Element Models in general.
+and for the stability analysis of discrete element models in general.
 
 The current version of this plugin is based on COMPAS 2 and is only available for Rhino 8.
 
@@ -17,21 +13,39 @@ To install COMPAS-Masonry, use Rhino's package manager Yak.
 To open Yak, type `PackageManager` on the Rhino command line.
 Then search for "COMPAS Masonry" and install.
 
+COMPAS Masonry 1.0.0 is tested on Rhino 8 for macOS. Windows is not tested yet.
+
+### Development install
+
+```bash
+git clone https://github.com/BlockResearchGroup/compas-Masonry.git
+cd compas-Masonry
+conda env create -f environment-release.yml   # then the two manual steps in that file
+conda activate masonry-next
+pip install -e . -r requirements-dev.txt
+invoke test
+```
+
+`environment-release.yml` pins the unreleased states of compas_dem, compas_cra and compas_lmgc90 by commit, until they are released on PyPI; read the notes in that file before you use it.
+`python examples/arch.py` and `python examples/barrel_vault.py` run the GitBook examples headless and check equilibrium.
+
 ## COMPAS Packages
 
 COMPAS-Masonry uses the following COMPAS packages:
 
 * [compas](https://github.com/compas-dev/compas)
 * [compas_cgal](https://github.com/compas-dev/compas_cgal)
+* [compas_cra](https://github.com/blockresearchgroup/compas_cra)
 * [compas_dem](https://github.com/blockresearchgroup/compas_dem)
 * [compas_libigl](https://github.com/compas-dev/compas_libigl)
+* [compas_lmgc90](https://github.com/blockresearchgroup/compas_lmgc90)
 * [compas_model](https://github.com/blockresearchgroup/compas_model)
 * [compas_rui](https://github.com/blockresearchgroup/compas_rui)
 * [compas_session](https://github.com/blockresearchgroup/compas_session)
 
 After installing COMPAS-Masonry with Yak, these requirements will be installed automatically if necessary.
 The tool might be unresponsive during this process, which might take up to 1 or 2 mins.
-The packages are installed in a separate virtual environment named `COMPAS-Masonry`.
+The packages are installed in a separate virtual environment named `brg-csd`.
 
 ## Solvers
 
@@ -40,7 +54,7 @@ Equilibrium analysis runs through [compas_cra](https://github.com/blockresearchg
 * **RBE** — rigid block equilibrium
 * **CRA** — coupled rigid block analysis, with an optional penalty formulation
 
-Both return **contact forces** rather than displacements.
+Both return **contact forces**; CRA also returns virtual displacements, the shape of a mechanism, not deformations.
 
 > [!IMPORTANT]
 > These need **compas_cra >= 0.8.0**, which solves IPOPT **in-process** through a
@@ -50,10 +64,9 @@ Both return **contact forces** rather than displacements.
 > `pip install` is the whole setup. compas_cra 0.4.0 cannot be used in a NumPy 2
 > environment, and 0.5.0-0.7.0 have been withdrawn from PyPI.
 >
-> compas_cra still solves for self-weight only — `external_force_setup(assembly,
-> density)` takes no external load vector. A problem carrying any boundary
-> condition is therefore refused by `check_ready()` and has to go to LMGC90 or
-> 3DEC instead.
+> CRA and RBE apply the self-weight and the loads of a problem: compas_dem resolves
+> each load into a force and a moment at the centre of its block. They do not
+> apply prescribed displacements (see below).
 
 **LMGC90** provides contact dynamics and displacements in-process through
 `compas_lmgc90`.
@@ -104,17 +117,17 @@ re-derived by `CM_Problem_solve`.
 These commands can be executed using the Rhino command line (simply start typing the command name),
 or with the corresponding buttons of the COMPAS-Masonry toolbar.
 
-![COMPAS-Masonry toolbar](/gitbook/.gitbook/assets/COMPAS-Masonry_toolbar.png)
-
 If the toolbar is not visible after installing COMPAS-Masonry,
 you can load it from the "Toolbars" page.
 To open the "Toolbars" page, type `Toolbar` on the Rhino command line...
 
-![Rhino Toolbars](/gitbook/.gitbook/assets/Rhino_toolbars.png)
-
 ## Documentation
 
-For further "getting started" instructions, a tutorial, examples, and an detailed description of the individual commands and the user interface, please check out the online documentation here: [COMPAS-Masonry Gitbook](https://blockresearchgroup.gitbook.io/COMPAS-Masonry)
+For further "getting started" instructions, a tutorial, examples, and an detailed description of the individual commands and the user interface, please check out the online documentation here: [COMPAS-Masonry Gitbook](https://blockresearchgroup.gitbook.io/compas-masonry)
+
+## Citing
+
+If you use COMPAS Masonry, please cite it: see [`CITATION.cff`](CITATION.cff), or *Cite this repository* on GitHub.
 
 ## Issues
 

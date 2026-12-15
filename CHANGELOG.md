@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## [1.0.0] Unreleased
 
 ### Added
 
@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * `Results_print` contacts: an `e/e_max` column, where the resultant crosses the contact face (0 at its centre, 1 at its edge).
 * GitBook assets of the Arch and Barrel vault examples: one image and one session file per step, from Rhino runs of the plugin.
 * GitBook: example pages for the Arch and the Barrel Vault, and release notes for 1.0.0.
+* `CITATION.cff` and `.zenodo.json`: citation metadata for GitHub (*Cite this repository*) and Zenodo.
+* README: development install, citing section, compas_cra and compas_lmgc90 in the package list.
 
 ### Changed
 
@@ -47,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Result forces are drawn at `Scale Result Forces` 0.4 by default (was 1.0), so the largest reaction is about a quarter of the span.
 * `Model_blocks > BarrelVault` builds 9 x 4 blocks by default (was 20 x 20, 410 blocks, too slow to solve).
 * The result windows of `Results_print` and `Results_block` widen to fit their tables.
+* Version 1.0.0 for the Python package and the Rhino plugin (`.rhproj` was 0.5.2, the package 0.4.2); `bump-my-version` now bumps both, and stops before writing any file if `CHANGELOG.md` has no `## Unreleased` section.
+* Project URLs in `pyproject.toml` point to the GitBook and to `BlockResearchGroup/compas-Masonry` (they named a `compas_masonry` repository and docs site that do not exist), and the authors list matches `CITATION.cff`.
 * GitBook manual: CRA and RBE apply loads, one sign convention and one force scale, contact points and e/e_max, LMGC90 last time step and CRA virtual displacements, BarrelVault defaults, Dome template limit. Site title without "WIP".
 
 ### Removed
