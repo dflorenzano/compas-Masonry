@@ -41,7 +41,7 @@ Run `CM_Problem_contactlaw` and accept the default Mohr-Coulomb friction angle. 
 Run `CM_Problem_setsolver` and select `CRA`. See [2c. Solver](../manual/2-problem/solver.md).
 
 {% hint style="info" %}
-CRA solves self-weight equilibrium only, so this problem carries no loads or prescribed displacements.
+This problem carries the self-weight of the arch only: no loads and no prescribed displacements.
 {% endhint %}
 
 ***

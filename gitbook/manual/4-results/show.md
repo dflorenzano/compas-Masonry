@@ -14,10 +14,16 @@ Draws a stored result set. Results are drawn under the problem's layer, `Masonry
 | Displaced | a displaced copy of each block, exaggerated by the displacement scale (solvers that compute displacements, e.g. LMGC90) |
 | Both | forces and displaced geometry |
 
-What is drawn (resultants, normal and friction parts, horizontal and vertical parts, reactions, self-weight, corner forces) and how it is scaled is set in [5. Settings](../5-settings.md).
+What is drawn (resultants, contact points, normal and friction parts, horizontal and vertical parts, reactions, self-weight, corner forces) and how it is scaled is set in [5. Settings](../5-settings.md).
+
+* A **contact resultant** is drawn as a line centred on its **contact point**, the point where it crosses the contact face. Together the contact points trace the line of thrust.
+* A **reaction** is drawn as an arrow: the force the support puts on the structure.
+* All forces, and the point loads of the problem, are drawn to one scale, so arrows of equal length are equal forces.
+
+<figure><img src="../../.gitbook/assets/examples_arch_9.png" alt=""><figcaption><p>Forces of the <a href="../../examples/basic/arch.md">Arch</a> example: resultants with their contact points (green) and support reactions (red) (macOS)</p></figcaption></figure>
 
 {% hint style="warning" %}
-**To do:** figures for Forces and Displaced.
+**To do:** figure for Displaced.
 {% endhint %}
 
 {% hint style="info" %}

@@ -17,8 +17,10 @@ All outputs are chosen together; any combination is allowed.
 | Csv | NoCsv | write one row per (block, contact) to a CSV file |
 | View | KeepAll | Isolate: hide every other block and every force that does not touch a selected block |
 
+Forces are given as the force on the selected block from its neighbour, for every solver. For LMGC90 the displacement is the one at the last time step of the dynamic run; for CRA it is a virtual displacement (the shape of the mechanism), not a deformation.
+
 {% hint style="info" %}
-After `Isolate`, run `CM_Session_redraw` to bring the rest of the model back.
+After `Isolate`, run `CM_Session_redraw` or `CM_Session_settings` to bring the rest of the model back.
 {% endhint %}
 
 {% hint style="info" %}

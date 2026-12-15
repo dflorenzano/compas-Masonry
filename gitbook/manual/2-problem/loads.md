@@ -6,9 +6,11 @@
 
 Adds loads to, or removes loads from, the active problem. Loads are organised in groups; each group is drawn on its own layer.
 
-{% hint style="warning" %}
-CRA and RBE solve self-weight only. A problem with loads must be solved with LMGC90 or 3DEC.
+{% hint style="info" %}
+CRA and RBE apply the loads too: each load is resolved into a force and a moment at the centre of its block and added to the self-weight. LMGC90 and 3DEC apply them where they act.
 {% endhint %}
+
+Point load arrows are drawn to the same scale as the result forces (`Scale Result Forces` in [5. Settings](../5-settings.md)), so a load and a contact force of equal length are equal in newtons.
 
 ## Sub-commands
 

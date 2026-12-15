@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Session_settings > BlockModel > Show Contact Points (on by default): a point where each contact resultant crosses its face, on the layer `Forces::ContactPoints`.
 * `Results_print` contacts: an `e/e_max` column, where the resultant crosses the contact face (0 at its centre, 1 at its edge).
 * GitBook assets of the Arch and Barrel vault examples: one image and one session file per step, from Rhino runs of the plugin.
+* GitBook: example pages for the Arch and the Barrel Vault, and release notes for 1.0.0.
 
 ### Changed
 
@@ -46,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Result forces are drawn at `Scale Result Forces` 0.4 by default (was 1.0), so the largest reaction is about a quarter of the span.
 * `Model_blocks > BarrelVault` builds 9 x 4 blocks by default (was 20 x 20, 410 blocks, too slow to solve).
 * The result windows of `Results_print` and `Results_block` widen to fit their tables.
+* GitBook manual: CRA and RBE apply loads, one sign convention and one force scale, contact points and e/e_max, LMGC90 last time step and CRA virtual displacements, BarrelVault defaults, Dome template limit. Site title without "WIP".
 
 ### Removed
 

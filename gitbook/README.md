@@ -39,7 +39,7 @@ which is where its data structures, algorithms and API are documented.
 * [compas_libigl](https://compas.dev/compas_libigl/latest/) — geometry operations (libigl)
 
 {% hint style="warning" %}
-**To do:** COMPAS ecosystem diagram (RhinoVAULT shows one here). `requirements.txt` also lists compas_tna, compas_tno and compas_rbe: TNA/TNO are out of scope for this release and compas_rbe is imported nowhere — decide whether they stay in the requirements (plan §9, Q8).
+**To do:** COMPAS ecosystem diagram (RhinoVAULT shows one here).
 {% endhint %}
 
 ## Citing COMPAS Masonry

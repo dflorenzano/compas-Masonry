@@ -15,7 +15,7 @@ Selects and configures the solver of the active problem. A problem holds one sol
 | Formulation | Plain | Plain / Penalty |
 | Timer | NoTiming | NoTiming / Timing |
 
-Installed with the plugin; no external solver is needed. Returns contact forces and no displacements. Solves **self-weight only**: a problem with loads or prescribed displacements is refused. The penalty formulation permits tension at the contacts.
+Installed with the plugin; no external solver is needed. Returns contact forces and virtual displacements: the shape of the mechanism the blocks would follow, not deformations. Applies self-weight and loads; a problem with prescribed displacements is refused. The penalty formulation permits tension at the contacts.
 
 ### RBE
 
@@ -23,7 +23,7 @@ Installed with the plugin; no external solver is needed. Returns contact forces 
 | --- | --- | --- |
 | Timer | NoTiming | NoTiming / Timing |
 
-Installed with the plugin. Returns contact forces and no displacements. Solves **self-weight only**.
+Installed with the plugin. Returns contact forces and no displacements. Applies self-weight and loads; a problem with prescribed displacements is refused.
 
 ### LMGC90
 

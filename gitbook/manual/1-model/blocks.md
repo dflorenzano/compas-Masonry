@@ -35,6 +35,10 @@ Creates the block model: the set of rigid blocks that represents the structure. 
 | OuterRadiusSpringing | 4.0 |  |
 | OuterRadiusOculus | 3.5 |  |
 
+{% hint style="warning" %}
+With the current compas_dem, the joints between the rings of the `Dome` template do not lie on a common plane, so `CM_Model_contacts` finds no contacts between the rings and the dome cannot be solved. Use a dome from Rhino geometry until this is fixed in compas_dem.
+{% endhint %}
+
 ### BarrelVault
 
 | Option | Default |
@@ -43,8 +47,10 @@ Creates the block model: the set of rigid blocks that represents the structure. 
 | Length | 6.0 |
 | Rise | 3.0 |
 | Thickness | 0.5 |
-| SpanBlocks | 20 |
-| LengthBlocks | 20 |
+| SpanBlocks | 9 |
+| LengthBlocks | 4 |
+
+The defaults give 40 blocks, which CRA, RBE and LMGC90 each solve in about a second. The solve time grows fast with the number of blocks: 20 × 20 (410 blocks) took 95 s with LMGC90.
 
 ### RhinoMeshes
 

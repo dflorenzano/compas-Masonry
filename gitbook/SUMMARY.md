@@ -54,6 +54,7 @@
 ## Additional information
 
 * [Release notes](additional-information/release-notes/README.md)
+  * [1.0.0](additional-information/release-notes/1.0.0.md)
   * [0.4.0](additional-information/release-notes/0.4.0.md)
 * [Legal Terms](additional-information/legal.md)
 * [Citing COMPAS Masonry](additional-information/citing.md)

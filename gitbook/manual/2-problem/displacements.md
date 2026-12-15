@@ -7,7 +7,7 @@
 Adds or removes prescribed displacements and rotations on the active problem, organised in groups.
 
 {% hint style="warning" %}
-CRA and RBE solve self-weight only. A problem with prescribed displacements must be solved with LMGC90 or 3DEC.
+CRA and RBE do not apply prescribed displacements, so `CM_Problem_solve` refuses a problem that has them for these two solvers. Solve it with LMGC90 or 3DEC.
 {% endhint %}
 
 ## Sub-commands

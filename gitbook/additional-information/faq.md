@@ -8,7 +8,7 @@ COMPAS Masonry keeps its own history. Use `CM_Session_undo` and `CM_Session_redo
 
 ### Why is my problem refused by CRA or RBE?
 
-CRA and RBE solve self-weight only. A problem with loads or prescribed displacements must be solved with LMGC90 or 3DEC; see [2c. Solver](../manual/2-problem/solver.md).
+CRA and RBE apply self-weight and loads, but not prescribed displacements. A problem with prescribed displacements must be solved with LMGC90 or 3DEC; see [2c. Solver](../manual/2-problem/solver.md).
 
 ### Where can I report a bug or request a feature?
 

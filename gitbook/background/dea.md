@@ -11,8 +11,8 @@ How each is configured in Rhino is described in [2c. Solver](../manual/2-problem
 
 | Solver | Package | Computes | Problem may contain |
 | --- | --- | --- | --- |
-| RBE (rigid block equilibrium) | [compas_cra](https://blockresearchgroup.github.io/compas_cra/reference/compas_cra.equilibrium/) | contact forces, no displacements | self-weight only |
-| CRA (coupled rigid-block analysis) | [compas_cra](https://blockresearchgroup.github.io/compas_cra/reference/compas_cra.equilibrium/) | contact forces, no displacements | self-weight only |
+| RBE (rigid block equilibrium) | [compas_cra](https://blockresearchgroup.github.io/compas_cra/reference/compas_cra.equilibrium/) | contact forces, no displacements | self-weight and loads |
+| CRA (coupled rigid-block analysis) | [compas_cra](https://blockresearchgroup.github.io/compas_cra/reference/compas_cra.equilibrium/) | contact forces and virtual displacements (the shape of a mechanism) | self-weight and loads |
 | LMGC90 (non-smooth contact dynamics) | [compas_lmgc90](https://github.com/BlockResearchGroup/compas_lmgc90) + [LMGC90](https://lmgc90.pages-git-xen.lmgc.univ-montp2.fr/lmgc90_dev/) | displacements and contact forces | loads and prescribed displacements |
 | 3DEC (distinct element method) | [compas_3dec](https://github.com/BlockResearchGroup/compas_3dec) + [Itasca 3DEC](https://www.itascacg.com/software/3dec) | displacements and contact forces | loads and prescribed displacements, solved as stages |
 
