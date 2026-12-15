@@ -65,8 +65,10 @@ def get_barrelvault():
     options.add_number("length", 6.0, minimum=0.0, keyword="Length")
     options.add_number("rise", 3.0, minimum=0.0, keyword="Rise")
     options.add_number("thickness", 0.5, minimum=0.0, keyword="Thickness")
-    options.add_integer("vou_span", 20, minimum=3, keyword="SpanBlocks", prompt="Number of span blocks")
-    options.add_integer("vou_length", 20, minimum=3, keyword="LengthBlocks", prompt="Number of length blocks")
+    # 9 x 4 = 40 blocks: CRA, RBE and LMGC90 each solve it in about a second.
+    # The old 20 x 20 (410 blocks) took 95 s with LMGC90 and CRA did not finish.
+    options.add_integer("vou_span", 9, minimum=3, keyword="SpanBlocks", prompt="Number of span blocks")
+    options.add_integer("vou_length", 4, minimum=3, keyword="LengthBlocks", prompt="Number of length blocks")
 
     values = options.get()
     if values is None:
