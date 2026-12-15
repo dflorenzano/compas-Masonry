@@ -154,11 +154,11 @@ def test_result_key_is_solver_plus_timestamp():
     assert ":" not in key
 
 
-def test_solve_refuses_cra_on_a_problem_with_boundary_conditions():
-    """CRA and RBE never read `problem.boundary_conditions` — they solve
-    self-weight equilibrium. So a problem carrying loads does not fail under CRA,
-    it returns a plausible answer that ignored them. Nothing downstream catches
-    that, which is why the guard lives in the command.
+def test_solve_refuses_cra_on_a_problem_with_prescribed_movements():
+    """CRA and RBE apply the loads of a problem (compas_dem `_add_loads`) but no
+    prescribed movement. So a problem carrying one does not fail under CRA, it
+    returns a plausible answer that ignored it. Nothing downstream catches that,
+    which is why the guard lives in the command.
 
     (This replaced `cra_accepts_loads`, which probed compas_cra for a `loads=`
     parameter compas_dem no longer passes.)
@@ -183,23 +183,28 @@ def test_solve_refuses_cra_on_a_problem_with_boundary_conditions():
     problem.set_solver(Solver.CRA())
 
     # nothing to ignore yet, so CRA is fine (a material check may still bite —
-    # what matters is that it is NOT the boundary-condition message)
-    assert "applies none of them" not in (solve.check_ready(model, problem, "P1") or "")
+    # what matters is that it is NOT the prescribed-movement message)
+    assert "applies loads only" not in (solve.check_ready(model, problem, "P1") or "")
 
+    # CRA applies loads (compas_dem add_external_force), so a load group passes
     group = problem.add_boundary_condition("Load_1")
     problem.add_point_load_at_centroid(block_index=2, force=[0, 0, -1000], boundary_condition=group)
+    assert "applies loads only" not in (solve.check_ready(model, problem, "P1") or "")
 
+    # a prescribed movement is ignored by CRA, so it is refused and named
+    moved = problem.add_boundary_condition("Settlement")
+    problem.add_displacement(block_index=nodes[2], displacement=[None, None, -0.01], boundary_condition=moved)
     message = solve.check_ready(model, problem, "P1")
-    assert message and "applies none of them" in message
-    assert "Load_1" in message
+    assert message and "applies loads only" in message
+    assert "Settlement" in message and "Load_1" not in message
 
     # LMGC90 does apply them, so the same problem passes this check
     problem.set_solver(Solver.LMGC90(duration=1.0, n_steps=100))
-    assert "applies none of them" not in (solve.check_ready(model, problem, "P1") or "")
+    assert "applies loads only" not in (solve.check_ready(model, problem, "P1") or "")
 
     # 3DEC also consumes point/surface loads and prescribed translations.
     problem.set_solver(Solver.ThreeDEC(version="7.0"))
-    assert "applies none of them" not in (solve.check_ready(model, problem, "P1") or "")
+    assert "applies loads only" not in (solve.check_ready(model, problem, "P1") or "")
 
 
 def test_lmgc90_solver_never_gets_verbose_zero():

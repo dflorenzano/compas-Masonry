@@ -31,21 +31,25 @@ from compas_masonry.results import tension_report  # noqa: E402
 
 
 class FakeResults:
-    """A Results-shaped stand-in, built the way CRA/RBE leave one.
+    """A compas_dem Results-shaped stand-in (Results v2, release stack).
 
     Square 1x1 contact in the z=0 plane between blocks 0 and 1, carrying a
-    10 N compressive force. No frame and no gaps, exactly like a CRA result.
+    10 N compressive force. No frame and no gaps unless asked for. `thrust` is
+    what `Results.thrust_point` returns (None: no normal force, or several
+    contacts on the edge); `normals` are the vertex normal forces of
+    `Results.force_normal`, positive in compression.
     """
 
-    def __init__(self, with_frame=False, force=(0.0, 0.0, -10.0), contact=None):
+    def __init__(self, with_frame=False, force=(0.0, 0.0, -10.0), thrust=None, normals=None):
         self._force = list(force)
         self._with_frame = with_frame
-        self._contact = contact
+        self._thrust = thrust
+        self._normals = normals
         self.metadata = {}
         self.polygon = Polygon([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]])
 
-    def contact_data(self, edge):
-        return self._contact
+    def nodes(self):
+        return iter([])
 
     def edges(self):
         return iter([(0, 1)])
@@ -56,8 +60,15 @@ class FakeResults:
     def force_magnitude(self, edge):
         return sum(c * c for c in self._force) ** 0.5
 
-    def force_point(self, edge):
-        return None
+    def force_normal(self, edge):
+        return self._normals
+
+    def thrust_point(self, edge):
+        return self._thrust
+
+    def centroid(self, edge):
+        polygon = self.contact_polygon(edge)
+        return None if polygon is None else polygon.centroid
 
     def contact_frame(self, edge):
         if not self._with_frame:
@@ -69,7 +80,7 @@ class FakeResults:
     def contact_polygon(self, edge):
         return self.polygon
 
-    def contact_point(self, edge):
+    def contact_points(self, edge):
         return [list(p) for p in self.polygon.points]
 
     def face_contact(self, edge):
@@ -78,11 +89,8 @@ class FakeResults:
     def gap(self, edge):
         return None
 
-    def node_attribute(self, node, attr):
-        return None
-
-    def transformation(self, node):
-        return None
+    def transformation(self, node, scaled=True):
+        raise KeyError(node)
 
 
 class FakeBlock:
@@ -131,30 +139,22 @@ def test_resultants_without_a_frame():
     assert point == pytest.approx([0.5, 0.5, 0.0])  # the polygon centroid
 
 
-def test_the_resultant_point_beats_the_polygon_centroid():
+def test_the_thrust_point_beats_the_polygon_centroid():
     """The eccentricity IS the answer — a centroid throws it away.
 
-    CRA writes neither `force_point` nor a contact frame, so the only record of
-    *where* on the joint the force acts is the contact's own `resultantpoint`
-    (the normal-force-weighted point). Falling straight through to the polygon
-    centroid drew every arch resultant on the joint midpoint, which makes the
-    thrust line a function of the geometry instead of the solve.
+    `Results.thrust_point` is where the solved normal forces act together.
+    Falling straight through to the contact centroid drew every arch resultant on
+    the joint midpoint, which makes the thrust line a function of the geometry
+    instead of the solve.
     """
-    contact = FakeContact(resultantpoint=[0.8, 0.5, 0.0])
-    point, _, _, _ = contact_resultants(FakeResults(contact=contact))[0]
+    point, _, _, _ = contact_resultants(FakeResults(thrust=[0.8, 0.5, 0.0]))[0]
     assert point == pytest.approx([0.8, 0.5, 0.0])
 
 
-def test_a_contact_without_a_resultant_point_still_falls_back():
-    """Not every stored contact object answers `resultantpoint`.
-
-    All three compas_dem contact classes do (FrictionContact weights by normal
-    force, EdgeContact by normal force along the line, VertexContact returns the
-    point itself), so this is the guard for what a *future* or foreign contact
-    object might store — and for `contact_data` being absent entirely, which is
-    what a multi-subcontact 3DEC edge produces.
-    """
-    point, _, _, _ = contact_resultants(FakeResults(contact=DegenerateContact()))[0]
+def test_a_contact_without_a_thrust_point_falls_back_to_its_centroid():
+    """No normal force, or an edge with several contacts (a concave block, a 3DEC
+    edge split into subcontacts): compas_dem gives no thrust point."""
+    point, _, _, _ = contact_resultants(FakeResults())[0]
     assert point == pytest.approx([0.5, 0.5, 0.0])
 
 
@@ -214,10 +214,10 @@ def test_per_block_displacements_name_each_block_on_its_own():
     from compas.geometry import Transformation
 
     class Identity(FakeResults):
-        def node_attribute(self, node, attr):
-            return Transformation()
+        def nodes(self):
+            return iter([1, 2, 3])
 
-        def transformation(self, node):
+        def transformation(self, node, scaled=True):
             return Transformation()
 
     model = FakeModel([FakeBlock(n, [float(n), 0.0, 0.0]) for n in (1, 2, 3)])
@@ -249,52 +249,32 @@ def test_summary_reports_absent_quantities_as_none(model):
 # =============================================================================
 
 
-class FakeContact:
-    """A FrictionContact-shaped stand-in: only the corner-force data is read.
-
-    `tensiondata` rows are `[x, y, z, nx, ny, nz, 0.5 * force]` with a NEGATIVE
-    force, which is how compas_dem builds them.
-    """
-
-    def __init__(self, tensions=(), resultantpoint=None):
-        self.tensiondata = [[0.0, 0.0, 0.0, 0.0, 0.0, 1.0, -0.5 * t] for t in tensions]
-        self.resultantpoint = resultantpoint
+def test_no_vertex_forces_is_not_read_as_tension():
+    """A contact the solver stored no vertex forces for reports nothing."""
+    assert tension_contacts(FakeResults(normals=None)) == []
+    assert tension_contacts(FakeResults(normals=[])) == []
 
 
-class DegenerateContact:
-    """LMGC90's EdgeContact/VertexContact: no per-corner forces at all."""
-
-
-def test_no_contact_data_is_not_read_as_no_tension():
-    """A contact the solver stored nothing for is skipped, not passed as sound."""
-    assert tension_contacts(FakeResults(contact=None)) == []
-    assert tension_contacts(FakeResults(contact=DegenerateContact())) == []
-
-
-def test_tension_is_reported_per_contact_with_the_halving_undone():
-    """tensiondata stores half the force; the report must give back the force."""
-    results = FakeResults(contact=FakeContact(tensions=[2.0, 6.0]))
+def test_tension_is_reported_per_vertex():
+    """`force_normal` is positive in compression; a negative vertex is tension."""
+    results = FakeResults(normals=[5.0, -2.0, -6.0, 1.0])
     contacts = tension_contacts(results)
 
-    assert len(contacts) == 1
-    label, corners, largest = contacts[0]
-    assert label == "0-1"
-    assert corners == 2
-    assert largest == pytest.approx(6.0)
+    assert contacts == [("0-1", 2, pytest.approx(6.0))]
 
 
 def test_compression_only_reports_nothing():
-    assert tension_contacts(FakeResults(contact=FakeContact(tensions=[]))) == []
+    assert tension_contacts(FakeResults(normals=[1.0, 2.0, 3.0, 4.0])) == []
 
 
 def test_penalty_tension_is_expected_and_plain_tension_is_not():
     """Same numbers, opposite meaning — metadata['penalty'] is the discriminator."""
-    plain = FakeResults(contact=FakeContact(tensions=[3.0]))
+    plain = FakeResults(normals=[1.0, -3.0])
     expected, message = tension_report(plain)
     assert expected is False
     assert "should not produce this" in message
 
-    penalty = FakeResults(contact=FakeContact(tensions=[3.0]))
+    penalty = FakeResults(normals=[1.0, -3.0])
     penalty.metadata["penalty"] = True
     expected, message = tension_report(penalty)
     assert expected is True
@@ -302,19 +282,7 @@ def test_penalty_tension_is_expected_and_plain_tension_is_not():
 
 
 def test_no_tension_reports_nothing_at_all():
-    assert tension_report(FakeResults(contact=FakeContact())) is None
-
-
-def test_threedec_tension_uses_native_normal_forces_not_affine_vertex_forces():
-    """Exterior resultant reconstruction must not invent native 3DEC tension."""
-    results = FakeResults(contact=FakeContact(tensions=[7.1e9]))
-    results.metadata["solver"] = "3DEC"
-    results.force_normal = lambda edge: [10.0, 20.0, 0.0]
-
-    assert tension_contacts(results) == []
-
-    results.force_normal = lambda edge: [10.0, -2.5, -7.0]
-    assert tension_contacts(results) == [("0-1", 2, 7.0)]
+    assert tension_report(FakeResults(normals=[1.0])) is None
 
 
 # =============================================================================
@@ -373,17 +341,15 @@ def test_a_block_with_no_contacts_still_gets_a_row():
 # =============================================================================
 # Application points
 #
-# `dropped` is the branch that matters. After the 2026-08-27 fix every compas_dem
-# backend writes a `contact_data` answering `resultantpoint`, so `centroid` is
-# nearly unreachable and `dropped` is what actually fires in the field: a 3DEC
-# edge split into several subcontacts gets a resultant and a magnitude and
-# nothing else, and is then missing from the drawing AND from every report while
-# still carrying force. Silence is the failure mode, so it is pinned here.
+# `dropped` is the branch that matters: a contact that carries a force and has
+# neither a thrust point nor a centroid is missing from the drawing AND from every
+# report while still carrying force. Silence is the failure mode, so it is pinned
+# here.
 # =============================================================================
 
 
-def test_application_point_is_solved_when_the_contact_carries_a_resultantpoint():
-    results = FakeResults(contact=FakeContact(resultantpoint=[0.25, 0.5, 0.0]))
+def test_application_point_is_solved_when_the_contact_has_a_thrust_point():
+    results = FakeResults(thrust=[0.25, 0.5, 0.0])
 
     solved, centroid, dropped = application_points(results)
 
@@ -391,9 +357,9 @@ def test_application_point_is_solved_when_the_contact_carries_a_resultantpoint()
     assert application_point_report(results) is None
 
 
-def test_application_point_falls_back_to_the_centroid_without_a_resultantpoint():
-    """A polygon is a position on the joint, not where the force acts."""
-    results = FakeResults(contact=FakeContact())
+def test_application_point_falls_back_to_the_centroid_without_a_thrust_point():
+    """A centroid is a position on the joint, not where the force acts."""
+    results = FakeResults()
 
     solved, centroid, dropped = application_points(results)
 
@@ -402,8 +368,8 @@ def test_application_point_falls_back_to_the_centroid_without_a_resultantpoint()
 
 
 def test_a_contact_with_no_application_point_at_all_is_reported_as_dropped():
-    """The 3DEC multi-subcontact case: force present, nowhere to draw it."""
-    results = FakeResults(contact=FakeContact())
+    """Force present, nowhere to draw it."""
+    results = FakeResults()
     results.contact_polygon = lambda edge: None
 
     solved, centroid, dropped = application_points(results)
@@ -416,7 +382,7 @@ def test_a_contact_with_no_application_point_at_all_is_reported_as_dropped():
 
 def test_a_contact_carrying_no_force_is_not_counted_at_all():
     """Only force-carrying contacts are classified; the rest are not findings."""
-    results = FakeResults(contact=FakeContact())
+    results = FakeResults()
     results.contact_polygon = lambda edge: None
     results.resultant_global = lambda edge: None
 
@@ -477,39 +443,38 @@ def test_a_missing_stress_stays_an_empty_cell_rather_than_zero():
 #
 # Two orders is how a reaction ends up drawn somewhere the resultant it sums is
 # not. `contact_point()` answers "a representative point ON the contact" and puts
-# the frame origin first; for LMGC90 the stored frame is `contact_frames[0]`, the
-# FIRST subcontact, which sits at a CORNER of the interface. Measured on a real
+# the frame origin first; the frame of a contact is the frame of its FIRST vertex,
+# which sits at a CORNER of the interface. Measured on a real
 # LMGC90 solve: the frame origin was [3.1534, 0.0, 1.5186], exactly polygon
 # corner [3.153, 0.0, 1.519], while the force acts at [2.8374, 0.2471, 1.3664].
 # =============================================================================
 
 
-def test_application_point_prefers_the_force_weighted_point_over_the_frame():
+def test_application_point_prefers_the_thrust_point_over_the_frame():
     """The LMGC90 case: a frame origin sitting on a corner must not win."""
     from compas_masonry.results import application_point
 
-    results = FakeResults(with_frame=True, contact=FakeContact(resultantpoint=[0.25, 0.4, 0.0]))
+    results = FakeResults(with_frame=True, thrust=[0.25, 0.4, 0.0])
 
     assert application_point(results, (0, 1)) == pytest.approx([0.25, 0.4, 0.0])
     # the frame origin is a different point, and is NOT what was chosen
     assert contact_point(results, (0, 1)) == pytest.approx([0.5, 0.5, 0.0])
 
 
-def test_application_point_falls_back_to_the_frame_then_the_centroid():
+def test_application_point_falls_back_to_the_centroid_not_the_frame():
+    """A frame origin is a corner of the interface; the centroid is its middle."""
     from compas_masonry.results import application_point
 
-    framed = FakeResults(with_frame=True, contact=FakeContact())
-    assert application_point(framed, (0, 1)) == pytest.approx([0.5, 0.5, 0.0])
-
-    bare = FakeResults(contact=FakeContact())
-    assert application_point(bare, (0, 1)) == pytest.approx(list(bare.polygon.centroid))
+    framed = FakeResults(with_frame=True)
+    framed.polygon = Polygon([[0, 0, 0], [2, 0, 0], [2, 1, 0], [0, 1, 0]])
+    assert application_point(framed, (0, 1)) == pytest.approx([1.0, 0.5, 0.0])
 
 
 def test_reactions_and_resultants_agree_on_where_a_force_acts(model):
     """They are the same force; drawing them at different points is the bug."""
     from compas_masonry.results import application_point, support_reaction_points
 
-    results = FakeResults(with_frame=True, contact=FakeContact(resultantpoint=[0.25, 0.4, 0.0]))
+    results = FakeResults(with_frame=True, thrust=[0.25, 0.4, 0.0])
 
     assert support_reaction_points(results, model)[0] == pytest.approx(application_point(results, (0, 1)))
 

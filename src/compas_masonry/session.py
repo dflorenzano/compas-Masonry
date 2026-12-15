@@ -2230,7 +2230,7 @@ class MasonrySession(LazyLoadSession):
                     attributes,
                 )
         elif results.point_contact(edge):
-            points = results.contact_point(edge)
+            points = results.contact_points(edge)
             if points:
                 guid = sc.doc.Objects.AddPoint(Rhino.Geometry.Point3d(*points[0]), attributes)
 
@@ -2338,106 +2338,65 @@ class MasonrySession(LazyLoadSession):
         # about. See `_draw_reaction_components`.
 
     def _draw_cornerforces(self, layer, results, edge, scale, settings, problem_name=None, key=None):
-        """Draw the per-corner normal forces of one contact.
+        """Draw the per-vertex normal forces of one contact.
 
         A solver does not solve for the resultant — it solves for a force at every
-        vertex of the contact polygon, and the resultant is their sum. This draws
-        what was solved: one line per corner, along the contact normal, centred on
-        the corner so the direction reads without an arrowhead.
+        vertex of the contact, and the resultant is their sum. This draws what was
+        solved: one line per vertex, along the contact normal, centred on the
+        vertex so the direction reads without an arrowhead.
 
         Why it matters beyond detail: a contact whose RESULTANT is compressive can
-        still have tensile corners, which is exactly what a CRA penalty solve
+        still have tensile vertices, which is exactly what a CRA penalty solve
         permits and the plain formulation forbids. The resultant hides that; this
         is the only view that shows where the tension actually is. Compression is
         drawn in the normal-force colour and tension in `COLOR_TENSION`.
 
-        `FrictionContact.compressiondata` / `.tensiondata` already return
-        `[x, y, z, nx, ny, nz, 0.5 * force]` per corner — point, normal axis, half
-        magnitude — so nothing is recomputed here. Note the halving: the data is
-        built for a line spanning ±half, and `_draw_centred_line` halves again, so
-        the magnitude is doubled back before it is passed on.
+        Reads `Results.contact_points`, `normal_force_vectors` (world, on `v`) and
+        `force_normal` (positive in compression), which every compas_dem solver
+        fills — so LMGC90's edge and point contacts draw too, which the
+        `FrictionContact.compressiondata` version of compas_dem 0.6.0 could not.
 
-        Not every contact is a `FrictionContact`. LMGC90 stores an `EdgeContact` or
-        a `VertexContact` for degenerate contacts, and those carry no per-corner
-        forces at all — hence `getattr` rather than an attribute access.
+        **Normal component only**: the shear at a vertex (`shear_force_vectors`) is
+        not drawn. On corner 0 of edge (0, 1) of the 15-block CRA arch that left
+        out 1317.10 N of a 4292.75 N vertex force (compas_dem 0.6.0 numbers). The
+        compas_dem viewer's "Point Results" draws the full vector.
 
-        UNVERIFIED IN RHINO — check this before trusting it. Nothing here has ever
-        been seen to draw in the document, and there is reason to think it does
-        not: this is the only result view with no confirmed sighting. Turn on
-        Session_settings > BlockModel > Show Corner Forces against a CRA arch and
-        confirm objects actually appear. Reference numbers to check against, from
-        a headless CRA solve of the 15-block arch (rise 3, span 6, t 0.5, d 0.5,
-        rho 2400), contact edge (0, 1): FOUR corners, normal forces 4085.70,
-        9689.05, 9689.05, 4085.70 N, zero tension corners. Four lines, two long
-        two short, on that one joint. If nothing is drawn, suspect the layer:
-        corner forces currently share the resultants' `Forces` layer, so they land
-        on top of the resultant lines and may simply be invisible under them.
-
-        THEY NEED THEIR OWN LAYER, and do not yet have one. Everything else that
-        is a separate view already got one — `Forces::Values` for the reaction
-        tags, `Interfaces` for contact geometry, `Selfweight` for block weights.
-        Corner forces are a distinct view of a distinct quantity and should be a
-        sibling sublayer (`Forces::Corners`, or its own `Corners`), so they can be
-        toggled without losing the resultants. Note the layer is passed IN as
-        `layer`, so this is a change at both call sites in `draw_result_forces`,
-        not here.
-
-        TWO KNOWN LIMITS, both measured, neither fixed:
-
-        1. **Normal component only.** `compressiondata`/`tensiondata` are built as
-           `point + frame.zaxis + [0.5 * (c_np - c_nn)]`, so `c_u` and `c_v` — the
-           two shear components — are discarded. On corner 0 of edge (0, 1) that
-           draws 4085.70 N and throws away 1317.10 N of shear; the full vertex
-           force is 4292.75 N. So this is a per-corner NORMAL FORCE view, and the
-           docstring above calling it "the force at every vertex" overstates it.
-           The compas_dem viewer's "Point Results" group draws the full vector,
-           `n * c_np + t1 * c_u + t2 * c_v`, which is what to match.
-        2. **`FrictionContact` only.** Confirmed by attribute check:
-           FrictionContact has `compressiondata`, EdgeContact and VertexContact do
-           not — but all three carry `.points` and `.forces`. So LMGC90's
-           degenerate contacts draw nothing here despite holding the data, and the
-           `getattr` guard makes that silent rather than reported.
-
-        Both limits dissolve the same way: read `contact.points` / `contact.forces`
-        directly and build the full vector per vertex, instead of going through
-        `compressiondata`/`tensiondata`.
+        UNVERIFIED IN RHINO: no sighting of these lines yet. Turn on
+        Session_settings > BlockModel > Show Corner Forces against a CRA arch;
+        reference from a headless CRA solve of the 15-block arch (rise 3, span 6,
+        t 0.5, d 0.5, rho 2400), contact (0, 1): four vertices, normal forces
+        4085.70, 9689.05, 9689.05, 4085.70 N, no tension.
 
         Returns
         -------
         int
-            The number of corner forces drawn.
+            The number of vertex forces drawn.
 
         """
         if not settings.show_cornerforces:
             return 0
 
-        contact = results.contact_data(edge)
-        if contact is None:
-            return 0
+        points = results.contact_points(edge) or []
+        vectors = results.normal_force_vectors(edge) or []
+        values = results.force_normal(edge) or []
 
         drawn = 0
-        for attr, color, kind in (
-            ("compressiondata", self.COLOR_NORMAL, "corner_compression"),
-            ("tensiondata", self.COLOR_TENSION, "corner_tension"),
-        ):
-            for entry in getattr(contact, attr, None) or []:
-                point = entry[:3]
-                axis = entry[3:6]
-                magnitude = entry[6] * 2.0
-                guid = self._draw_centred_line(layer, point, [c * magnitude * scale for c in axis], color=color)
-                if guid is None:
-                    continue
-                self.set_user_params(
-                    guid,
-                    {
-                        "problem": problem_name,
-                        "result_key": key,
-                        "result_kind": kind,
-                        "edge": list(edge),
-                        "force_magnitude": abs(magnitude),
-                    },
-                )
-                drawn += 1
+        for point, vector, value in zip(points, vectors, values):
+            color, kind = (self.COLOR_NORMAL, "corner_compression") if value >= 0 else (self.COLOR_TENSION, "corner_tension")
+            guid = self._draw_centred_line(layer, list(point), [c * scale for c in vector], color=color)
+            if guid is None:
+                continue
+            self.set_user_params(
+                guid,
+                {
+                    "problem": problem_name,
+                    "result_key": key,
+                    "result_kind": kind,
+                    "edge": list(edge),
+                    "force_magnitude": abs(value),
+                },
+            )
+            drawn += 1
 
         return drawn
 

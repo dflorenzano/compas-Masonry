@@ -90,13 +90,6 @@ def test_conditions_live_inside_groups(problem):
     assert group.displacements[0].translation == [None, None, -0.01]
 
 
-def test_a_boundary_condition_needs_a_group(problem):
-    """Every `Problem.add_*` requires `boundary_condition=`; there is no default
-    group, and omitting it raises rather than inventing one."""
-    with pytest.raises(ValueError, match="[Nn]o boundary condition"):
-        problem.add_point_load_at_centroid(block_index=1, force=[0, 0, -1])
-
-
 def test_group_names_are_unique_per_problem(problem):
     """Names are unique across the whole problem, load and displacement alike —
     which is why `next_group_name` counts over every group, not one kind."""

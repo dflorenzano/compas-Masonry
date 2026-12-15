@@ -39,6 +39,7 @@ from compas_masonry.inputs import choose
 from compas_masonry.inputs import set_display_mode
 from compas_masonry.results import application_point_report
 from compas_masonry.results import for_model
+from compas_masonry.results import stored_transformation
 from compas_masonry.results import tension_report
 from compas_masonry.session import MasonrySession as Session
 from compas_rui.feedback import warn
@@ -79,16 +80,14 @@ def moves_anything(results, model) -> bool:
     """True if any block carries a non-identity transformation.
 
     CRA/RBE store an identity per block, so this separates a force result from a
-    displacement result without asking which solver ran. Read through
-    `node_attribute` rather than `transformation()`, to skip the
-    displacement_scale amplification.
+    displacement result without asking which solver ran. Read as solved, without
+    the displacement_scale amplification (`stored_transformation`).
     """
     for block in model.elements():
-        T = results.node_attribute(block.graphnode, "transformation")
+        T = stored_transformation(results, block.graphnode)
         if T is None:
             continue
-        matrix = T.matrix if hasattr(T, "matrix") else T
-        for i, row in enumerate(matrix):
+        for i, row in enumerate(T.matrix):
             for j, value in enumerate(row):
                 expected = 1.0 if i == j else 0.0
                 if abs(value - expected) > 1e-12:

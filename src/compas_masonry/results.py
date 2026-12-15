@@ -27,6 +27,7 @@ __all__ = [
     "tension_contacts",
     "tension_report",
     "block_displacements",
+    "stored_transformation",
     "block_centroids",
     "force_on",
     "support_reactions",
@@ -148,6 +149,10 @@ def contact_normal(results, edge):
     Before relying on a normal's orientation anywhere else, settle what each
     backend stores (upstream): for the same edge, CRA's frame points u -> v and
     stores the force on v; LMGC90 stores the force on u.
+
+    compas_dem Results v2 (release stack, 2026-12-15) stores a frame at every
+    contact vertex for every solver, with z pointing into v and the force on v, so
+    the frame branch is the one taken there. This function is unchanged on purpose.
     """
     frame = results.contact_frame(edge)
     if frame is not None:
@@ -173,7 +178,7 @@ def contact_point(results, edge):
     if polygon is not None:
         return list(polygon.centroid)
 
-    points = results.contact_point(edge)
+    points = results.contact_points(edge)
     if points:
         return list(points[0])
     return None
@@ -184,12 +189,7 @@ def contact_resultants(results) -> list:
 
     The application point is where the force actually acts on the joint, which
     is what makes the drawn resultants a line of thrust rather than a chain of
-    joint midpoints. Order: `force_point` when the solver wrote one, else the
-    contact's own `resultantpoint` (the normal-force-weighted point — the only
-    source CRA/RBE fill in), else the contact frame origin, else the polygon
-    centroid. CRA writes neither `force_point` nor a contact frame, so without
-    the `resultantpoint` step every force lands on the joint centroid and the
-    eccentricity — the whole answer — is thrown away.
+    joint midpoints: see `application_point`.
     """
     out = []
     for edge in results.edges():
@@ -217,37 +217,27 @@ def application_point(results, edge):
     THE one resolution order, because two of them is how a reaction ends up in a
     different place from the resultant it sums:
 
-    1. `force_point` — only 3DEC writes one.
-    2. `contact_data.resultantpoint` — the normal-force-weighted point. The only
-       source CRA and RBE fill in, and the correct answer for LMGC90 too.
-    3. the contact frame origin.
-    4. the polygon centroid.
+    1. `Results.thrust_point` — where the normal forces of the contact act
+       together, computed by compas_dem from the solved vertex forces, the same
+       way for every solver.
+    2. `Results.centroid` — the centroid of the contact (polygon, line or point).
+       A position on the joint, not where the force acts: the eccentricity is lost.
 
-    **Do not reorder 2 and 3, and do not use `contact_point()` here.** That
-    helper answers a different question — "a representative point ON the
-    contact" — and puts the frame origin first. For LMGC90 the stored frame is
-    `contact_frames[0]`, the FIRST subcontact, which sits at a corner of the
-    interface. Resolving an application point that way puts the force on the
-    edge of the joint instead of where it acts, which is what
-    `support_reaction_points` did until 2026-09-01 and what made LMGC90
-    reactions draw from a corner.
+    `thrust_point` is None without normal force, and for an edge with several
+    contacts (a concave block, a 3DEC edge split into subcontacts).
+
+    **Do not use `contact_point()` here.** It answers "a representative point ON
+    the contact" and puts the frame origin first; the frame of a contact is the
+    frame of its FIRST vertex, which sits at a corner of the interface. That is
+    what made LMGC90 reactions draw from a corner until 2026-09-01.
     """
-    point = results.force_point(edge)
+    point = results.thrust_point(edge)
     if point is not None:
         return list(point)
 
-    contact = results.contact_data(edge)
-    resultantpoint = getattr(contact, "resultantpoint", None)
-    if resultantpoint is not None:
-        return list(resultantpoint)
-
-    frame = results.contact_frame(edge)
-    if frame is not None:
-        return list(frame.point)
-
-    polygon = results.contact_polygon(edge)
-    if polygon is not None:
-        return list(polygon.centroid)
+    point = results.centroid(edge)
+    if point is not None:
+        return list(point)
 
     return None
 
@@ -258,12 +248,12 @@ def application_points(results) -> tuple:
     The point a resultant is drawn at is the answer, not decoration: the offset of
     the thrust from the joint centre IS the eccentricity, and an arch whose
     resultants all sit on the joint midpoints is reporting its own geometry back.
-    So it matters which of the four sources in `contact_resultants` supplied it.
+    So it matters which source of `application_point` supplied it.
 
-    - `solved`   — `force_point` or the contact's `resultantpoint`. Trustworthy.
-    - `centroid` — the polygon centroid or a contact frame origin. A *position on
-      the joint*, unrelated to where the force acts. Eccentricity is lost, and so
-      is every quantity derived from it.
+    - `solved`   — the thrust point. Trustworthy.
+    - `centroid` — the contact centroid, a *position on the joint*, unrelated to
+      where the force acts. Eccentricity is lost, and so is every quantity
+      derived from it.
     - `dropped`  — nothing at all, so `contact_resultants` skips the contact even
       though it carries a force. Missing from the drawing AND from every report.
 
@@ -275,13 +265,9 @@ def application_points(results) -> tuple:
         if not results.resultant_global(edge):
             continue
         label = _edge_label(edge)
-        if results.force_point(edge) is not None:
+        if results.thrust_point(edge) is not None:
             solved.append(label)
-            continue
-        contact = results.contact_data(edge)
-        if getattr(contact, "resultantpoint", None) is not None:
-            solved.append(label)
-        elif results.contact_frame(edge) is not None or results.contact_polygon(edge) is not None:
+        elif results.centroid(edge) is not None:
             centroid.append(label)
         else:
             dropped.append(label)
@@ -296,8 +282,8 @@ def application_point_report(results):
     two findings. Same reason and same shape as `tension_report`.
 
     Nothing is returned when every contact has a solved point, which is the normal
-    case for CRA, RBE, LMGC90, PRD and BLA: all of them store a `contact_data`, and
-    every compas_dem contact class answers `resultantpoint`.
+    case: every compas_dem solver stores vertex forces, from which compas_dem
+    computes the thrust point.
     """
     _, centroid, dropped = application_points(results)
     if not centroid and not dropped:
@@ -315,11 +301,7 @@ def application_point_report(results):
             "and any moment read off them are wrong."
         )
     if dropped:
-        parts.append(
-            f"{len(dropped)} contact(s) carry a force but have no application point at all "
-            f"[{where(dropped)}] — they are missing from the drawing and from every report. "
-            "A 3DEC edge with more than one subcontact does this."
-        )
+        parts.append(f"{len(dropped)} contact(s) carry a force but have no application point at all [{where(dropped)}] — they are missing from the drawing and from every report.")
     return " ".join(parts)
 
 
@@ -458,47 +440,30 @@ def tension_contacts(results, tolerance=1e-9) -> list:
     caller reports accordingly.
 
     Read per CORNER, not per resultant: a contact whose resultant is net
-    compressive can still be in tension at some of its polygon vertices, and the
-    resultant hides exactly that. `FrictionContact.tensiondata` is the stored
-    per-corner answer, `[x, y, z, nx, ny, nz, 0.5 * force]` with a negative force,
-    so nothing is recomputed here.
+    compressive can still be in tension at some of its vertices, and the
+    resultant hides exactly that. `Results.force_normal` gives the solved normal
+    force at every vertex, positive in compression, for every solver; a contact
+    with no vertex forces reports nothing.
 
-    Contacts with no per-corner forces are skipped rather than assumed sound.
-    LMGC90 stores an `EdgeContact` or a `VertexContact` for degenerate contacts,
-    and neither carries corner forces at all.
+    NOT YET SEEN ON A REAL 3DEC RUN (Windows-only and licensed): 3DEC results come
+    from compas_3dec's converter. If 3DEC tension looks wrong, check that its
+    vertex forces are the native subcontact forces and not a distribution of the
+    resultant point over the polygon (which can be negative without tension).
     """
     out = []
-    # A 3DEC-to-DEM conversion may preserve an exterior resultant point by
-    # distributing it to polygon vertices with affine (therefore sometimes
-    # negative) weights. Those equivalent vertex values preserve force and
-    # moment but are not native subcontact tension. 3DEC stores its actual
-    # normal subcontact forces separately, positive in compression, so use
-    # those for the mechanical state check.
-    #
-    # This branch was DISARMED until 2026-08-31: no backend wrote
-    # `metadata["solver"]`, so it never ran and 3DEC results silently took the
-    # generic path below — the exact over-reporting it exists to prevent.
-    # `CM_Problem_solve.solve()` now stamps the solver name onto the results, so
-    # it fires. NOT YET SEEN ON A REAL 3DEC RUN (3DEC is Windows-only and
-    # licensed); if 3DEC tension reporting looks wrong, start here.
-    if results.metadata.get("solver") == "3DEC":
-        for edge in results.edges():
-            tensions = [abs(float(value)) for value in (results.force_normal(edge) or []) if float(value) < -tolerance]
-            if tensions:
-                out.append((_edge_label(edge), len(tensions), max(tensions)))
-        return out
-
     for edge in results.edges():
-        contact = results.contact_data(edge)
-        if contact is None:
-            continue
-        entries = getattr(contact, "tensiondata", None) or []
-        # the halving in tensiondata is undone so the number matches a force
-        tensions = [abs(entry[6]) * 2.0 for entry in entries]
-        tensions = [t for t in tensions if t > tolerance]
+        tensions = [-float(value) for value in (results.force_normal(edge) or []) if float(value) < -tolerance]
         if tensions:
             out.append((_edge_label(edge), len(tensions), max(tensions)))
     return out
+
+
+def stored_transformation(results, node):
+    """The motion of a block as solved (not amplified by `displacement_scale`), or
+    None when the result holds no row for that block."""
+    if node not in set(results.nodes()):
+        return None
+    return results.transformation(node, scaled=False)
 
 
 def block_displacements(results, model, per_block=False) -> list:
@@ -519,11 +484,10 @@ def block_displacements(results, model, per_block=False) -> list:
     for block in model.elements():
         if getattr(block, "is_support", False):
             continue
-        T = results.node_attribute(block.graphnode, "transformation")
+        T = stored_transformation(results, block.graphnode)
         if T is None:
             continue
-        matrix = T.matrix if hasattr(T, "matrix") else T
-        key = (block.graphnode,) if per_block else tuple(round(value, 9) for row in matrix for value in row)
+        key = (block.graphnode,) if per_block else tuple(round(value, 9) for row in T.matrix for value in row)
         groups.setdefault(key, []).append(block)
 
     out = []

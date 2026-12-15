@@ -137,7 +137,7 @@ def print_contacts(results, model) -> None:
 def print_blocks(results, model) -> None:
     moved = [row for row in block_displacements(results, model) if row[0] > 0]
     if not moved:
-        return warn("No block moved in this result set — CRA and RBE return contact forces, not displacements.")
+        return warn("No block moved in this result set — RBE returns contact forces, not displacements.")
 
     header = f"{'body':<20}{'|u|':>14}{'ux':>14}{'uy':>14}{'uz':>14}"
     print("\n" + header)
@@ -149,6 +149,10 @@ def print_blocks(results, model) -> None:
     # a converged static state; a planar arch can show an out-of-plane uy there.
     if results.metadata.get("solver") == "LMGC90":
         print("LMGC90: displacements at the last time step of the dynamic run, not a converged static state.")
+    # compas_dem stores the CRA kinematics as block motions: the shape of the
+    # admissible mechanism, sized by the solver bound d_bnd (analysis/cra.py).
+    if results.metadata.get("solver") == "CRA":
+        print("CRA: virtual displacements (the shape of the admissible mechanism, sized by d_bnd), not deformations.")
 
 
 def print_reactions(results, model) -> None:

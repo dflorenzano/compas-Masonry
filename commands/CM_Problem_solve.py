@@ -23,12 +23,12 @@ assumed:
    runs IPOPT in-process through `compas_cra._native`; the pyomo model and its
    `SolverFactory("ipopt")` PATH lookup are gone, and with them the PATH
    workaround this command used to run first.
-2. **CRA and RBE ignore boundary conditions entirely.** `cra_solve` and
-   `rbe_solve` take the problem, the model, a friction coefficient and a density
-   — and never read `problem.boundary_conditions`. They solve self-weight
-   equilibrium. So a problem carrying loads or prescribed movements does not
-   fail under CRA: it returns a **self-weight answer that looks like a result**,
-   which is worse. Refused here, because nothing downstream will.
+2. **CRA and RBE apply the loads but not prescribed movements.** compas_dem
+   adds every load of the problem to the self-weight (`analysis/cra.py`
+   `_add_loads`, through compas_cra `add_external_force`); a prescribed
+   displacement or rotation is not read. A problem carrying one does not fail
+   under CRA: it returns an answer that **ignores the movement and looks like a
+   result**, which is worse. Refused here, because nothing downstream will.
 3. CRA/RBE dereference `block.material.density`, and need a contact law for the
    friction coefficient. Both are checked so a failure names the fix.
 
@@ -41,7 +41,6 @@ import time
 import rhinoscriptsyntax as rs  # type: ignore
 
 from compas_dem.models import BlockModel
-from compas_masonry.boundaryconditions import conditions_of
 from compas_masonry.boundaryconditions import loads_of
 from compas_masonry.inputs import choose
 from compas_masonry.results import tension_report
@@ -106,18 +105,17 @@ def check_ready(model, problem, name):
         if blocker:
             return blocker
 
-    # CRA/RBE read no boundary conditions at all — they solve self-weight
-    # equilibrium — so a problem carrying any would come back with a plausible
-    # answer to a question nobody asked. Refuse instead of returning that.
+    # CRA/RBE apply loads but no prescribed movement, so a problem carrying one
+    # would come back with a plausible answer that ignores it. Refuse instead.
     if solver_name in ("CRA", "RBE"):
-        groups = problem.boundary_conditions
-        conditions = sum(len(conditions_of(group)) for group in groups)
-        if conditions:
+        groups = [group for group in problem.boundary_conditions if group.displacements]
+        movements = sum(len(group.displacements) for group in groups)
+        if movements:
             listed = ", ".join(group.name for group in groups)
             return (
-                f"{name} carries {conditions} boundary condition(s) in [{listed}], and {solver_name} applies none of them — "
-                f"it solves self-weight equilibrium only, so it would return a result that silently ignores them. "
-                "Use LMGC90, or remove them in Problem_loads / Problem_displacements."
+                f"{name} carries {movements} prescribed movement(s) in [{listed}], and {solver_name} applies loads only — "
+                "it would return a result that silently ignores them. "
+                "Use LMGC90, or remove them in Problem_displacements."
             )
 
     # CRA/RBE read block.material.density directly. compas_dem raises a clear
