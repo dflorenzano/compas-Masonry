@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * `compas_masonry.results.for_model`: splits stored result sets into those solved on a given model and the rest.
 * `compas_masonry.results.force_on` and `block_centroids`: give a contact force as the force on a named block from its neighbour.
 * `compas_masonry.results.stored_transformation`: the motion of a block as solved, without the display amplification.
+* `examples/arch.py` and `examples/barrel_vault.py`: headless runs of the GitBook template examples, with equilibrium and LMGC90 checks (`python examples/arch.py`).
+* `environment-release.yml`: the unreleased solver stack this release is tested on, pinned by commit.
 
 ### Changed
 
@@ -37,7 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * `Results_print > Blocks` says that LMGC90 displacements are the last time step of the dynamic run, not a converged static state.
 * Ported to the compas_dem Results that store blocks, contacts and contact vertices as tables. Resultants and reactions are drawn at the thrust point compas_dem computes from the vertex forces (else the contact centroid), tension is read from the vertex normal forces, and corner forces draw for every contact type, including LMGC90's edge and point contacts.
 * `Problem_solve` runs CRA and RBE on problems with loads: compas_dem now applies them. A problem with prescribed movements is still refused for CRA and RBE.
-* `Results_print > Blocks` says that CRA block motions are virtual displacements (the shape of the mechanism), not deformations.
+* `Results_print > Blocks` and `Results_block` say that CRA block motions are virtual displacements (the shape of the mechanism), not deformations.
 
 ### Removed
 

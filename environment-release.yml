@@ -1,0 +1,38 @@
+# Release stack of compas-Masonry v1.0.0, until compas_dem, compas_cra and
+# compas_lmgc90 are released on PyPI (PLAN_release_v1, D12). requirements.txt
+# stays PyPI-only; this file pins the unreleased upstream states by commit.
+#
+#   conda env create -f environment-release.yml
+#   then the two manual steps below, then: pip install -e . -r requirements-dev.txt
+#
+# Python 3.9 = the Python of Rhino 8, so a headless run and a Rhino run use the
+# same interpreter version.
+name: masonry-next
+channels:
+  - conda-forge
+dependencies:
+  - python =3.9
+  - pip
+  - pip:
+      # Baraa-Elmoussa/compas_dem, branch cra-displacements.
+      # KNOWN BUG at this commit: CRA/RBE forces come out 9.81x too large with
+      # the compas_cra below (gravity applied twice, compas_dem analysis/cra.py
+      # `scale = density * 9.81`); see BUGREPORT_release-stack-cra-gravity.
+      - compas_dem @ git+https://github.com/Baraa-Elmoussa/compas_dem.git@94011ba
+      # compas_cra 0.8.0 ships the compiled IPOPT binding; the branch below
+      # changes only Python files, so it is installed as this wheel plus those
+      # files (manual step 1).
+      - compas_cra ==0.8.0
+#
+# Manual step 1 — compas_cra: Baraa-Elmoussa/compas_cra, branch force_application
+# @ 97d45a3 (BlockResearchGroup/compas_cra main d200307 + 4 commits). Copy its six
+# changed Python files over the installed 0.8.0 package:
+#   git clone -b force_application https://github.com/Baraa-Elmoussa/compas_cra.git
+#   for f in $(git -C compas_cra diff --name-only d200307 97d45a3 -- src); do
+#     cp "compas_cra/$f" "$(python -c 'import compas_cra,os;print(os.path.dirname(compas_cra.__file__))')/${f#src/compas_cra/}"
+#   done
+#
+# Manual step 2 — compas_lmgc90: BlockResearchGroup/compas_lmgc90 main @ 7500143
+# (same tree as eb37623). Not on PyPI past 0.1.11; install the CI wheel:
+#   gh run download 45984542849 -R BlockResearchGroup/compas_lmgc90 -n wheels-macos -D wheels
+#   pip install wheels/compas_lmgc90-0.1.11-cp39-cp39-macosx_15_0_arm64.whl

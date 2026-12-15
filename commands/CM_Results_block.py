@@ -341,6 +341,9 @@ def RunCommand():
             print(f"=== {key}: {len(blocks)} block(s) ===")
             for report in reports:
                 print_report(report)
+            # PLAN_release_v1 D17: CRA block motions are the mechanism shape, not deformations
+            if results.metadata.get("solver") == "CRA":
+                print("CRA: virtual displacements (the shape of the admissible mechanism, sized by d_bnd), not deformations.")
         table = buffer.getvalue()
         print()
         # line by line: the Command History drops one large write (a 5 kB print vanished in Rhino 8.37)
