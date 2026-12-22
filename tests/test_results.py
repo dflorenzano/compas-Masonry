@@ -504,3 +504,51 @@ def test_for_model_leaves_out_results_solved_on_another_model():
 
     assert sorted(kept) == ["LMGC90_1", "RBE_3"]
     assert other == ["CRA_2"]
+
+
+def _hinge(degrees):
+    """Results of one block that rotated about the y-axis through (3.5, 0, 0)."""
+    import math
+
+    from compas.geometry import Rotation
+    from compas_dem.problem import Results
+
+    results = Results(model_id="model", problem_id="problem")
+    results.add_block(1, Rotation.from_axis_and_angle([0, 1, 0], math.radians(degrees), point=[3.5, 0, 0]))
+    return results
+
+
+@pytest.mark.parametrize("degrees", [0.05, 0.28, 0.38])
+def test_amplified_motion_keeps_a_hinge_closed(degrees):
+    # compas_dem drops the rotation below 0.287 degrees, so blocks were drawn sliding into each other
+    import math
+
+    from compas.geometry import Point
+    from compas_masonry.results import amplified_transformation
+
+    T = amplified_transformation(_hinge(degrees), 1, 10.0)
+    hinge = Point(3.5, 0, 0).transformed(T)
+    other = Point(3.0, 0, 0).transformed(T)
+    assert list(hinge) == pytest.approx([3.5, 0, 0], abs=1e-9)
+    assert other[2] == pytest.approx(10 * 0.5 * math.sin(math.radians(degrees)), rel=1e-6)
+
+
+def test_reported_displacements_ignore_the_display_scale():
+    from compas.geometry import Translation
+    from compas_dem.problem import Results
+
+    class Mesh:
+        def centroid(self):
+            return [0.0, 0.0, 0.0]
+
+    class Block:
+        graphnode, is_support, modelgeometry = 1, False, Mesh()
+
+    class Model:
+        def elements(self):
+            return [Block()]
+
+    results = Results(model_id="model", problem_id="problem")
+    results.add_block(1, Translation.from_vector([0.002, 0, 0]))
+    results.displacement_scale = 10.0
+    assert block_displacements(results, Model())[0][0] == pytest.approx(0.002)

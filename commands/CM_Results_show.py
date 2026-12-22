@@ -19,9 +19,9 @@ Two kinds of result, because the solvers answer different questions:
 - **Forces** — contact resultants and contact geometry. This is what CRA and RBE
   produce: `_post_processing_cra` stores an IDENTITY transformation for every
   block and puts the whole answer on the contact edges.
-- **Displaced** — a displaced copy of each block from `Results.transformation`,
-  exaggerated by `Results.displacement_scale` (fed from
-  settings.blockmodel.scale_displacement). This is the LMGC90 shape.
+- **Displaced** — a displaced copy of each block, exaggerated by
+  settings.blockmodel.scale_displacement (`amplified_transformation`). This is
+  the LMGC90 shape.
 
 So Displaced is only offered for a solver that produces displacements, read off
 the result key rather than off the problem's current solver — the setting may

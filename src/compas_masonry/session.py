@@ -1869,9 +1869,9 @@ class MasonrySession(LazyLoadSession):
         and carry their transformation in User Text. Nothing is drawn by solving
         — only this call (Results_show) puts result geometry in the document.
 
-        The exaggeration comes from `Results.displacement_scale`, which
-        compas_dem applies inside `Results.transformation`; it is set here from
-        settings.blockmodel.scale_displacement (Session_settings).
+        The exaggeration is settings.blockmodel.scale_displacement
+        (Session_settings), applied by `amplified_transformation`; the stored
+        result is not changed.
 
         Returns
         -------
@@ -1882,6 +1882,7 @@ class MasonrySession(LazyLoadSession):
         """
         import scriptcontext as sc  # type: ignore
 
+        from compas_masonry.results import amplified_transformation
         from compas_rhino.conversions import mesh_to_rhino
         from compas_rhino.layers import clear_layer
         from compas_rhino.layers import create_layers_from_path
@@ -1897,11 +1898,11 @@ class MasonrySession(LazyLoadSession):
 
         clear_layer(layer)
 
-        results.displacement_scale = self.settings.blockmodel.scale_displacement
+        scale = self.settings.blockmodel.scale_displacement
 
         drawn = 0
         for block in model.elements():
-            T = results.transformation(block.graphnode)
+            T = amplified_transformation(results, block.graphnode, scale)
             if T is None:
                 continue
             mesh = block.modelgeometry.transformed(T)

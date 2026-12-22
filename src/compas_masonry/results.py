@@ -26,6 +26,7 @@ __all__ = [
     "contact_openings",
     "tension_contacts",
     "tension_report",
+    "amplified_transformation",
     "block_displacements",
     "stored_transformation",
     "force_on",
@@ -465,6 +466,24 @@ def stored_transformation(results, node):
     return results.transformation(node, scaled=False)
 
 
+def amplified_transformation(results, node, scale):
+    """The motion of a block with the displacement of every point multiplied by
+    `scale`, for drawing: x + scale * (T x - x). None when the result holds no row.
+
+    Gaps grow by the same factor and points in contact stay in contact, so an
+    open joint still reads as a hinge. `Results.transformation` scales the angle
+    instead, through `axis_and_angle_from_matrix`, which returns no rotation
+    below 0.287 degrees: blocks were then drawn sliding into each other.
+    """
+    from compas.geometry import Transformation
+
+    T = stored_transformation(results, node)
+    if T is None or scale == 1.0:
+        return T
+    identity = [[float(i == j) for j in range(4)] for i in range(4)]
+    return Transformation.from_matrix([[e + scale * (t - e) for t, e in zip(*rows)] for rows in zip(T.matrix, identity)])
+
+
 def block_displacements(results, model, per_block=False) -> list:
     """[(magnitude, [ux, uy, uz], point, label), …] — one per rigid BODY.
 
@@ -491,7 +510,7 @@ def block_displacements(results, model, per_block=False) -> list:
 
     out = []
     for members in groups.values():
-        T = results.transformation(members[0].graphnode)
+        T = stored_transformation(results, members[0].graphnode)
         if T is None:
             continue
         centroids = [member.modelgeometry.centroid() for member in members]
