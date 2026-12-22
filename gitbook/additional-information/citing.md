@@ -5,7 +5,7 @@ COMPAS Masonry is freely available under the MIT License. If you use COMPAS Maso
 ```bibtex
 @misc{compas-masonry,
     title  = {{COMPAS Masonry}},
-    author = {Van Mele, Tom and Florenzano, Daniele and Maia Avelino, Ricardo and Dell'Endice, Alessandro and Lee, Juney},
+    author = {Florenzano, Daniele and Elmoussa, Baraa and Dell'Endice, Alessandro and Maia Avelino, Ricardo and Van Mele, Tom and Lee, Juney},
     year   = {2026},
     version = {1.0.0},
     url    = {https://github.com/BlockResearchGroup/compas-Masonry},

@@ -2,7 +2,7 @@
 
 COMPAS Masonry started as a computational framework for the assessment of unreinforced masonry, developed at the [Block Research Group](https://block.arch.ethz.ch) of ETH Zurich in the SNSF project described below and presented in 2021 (Iannuzzo et al., reference 6). The Rhino plugin documented here has been developed since September 2024. It is based on COMPAS 2 and runs in the CPython runtime of Rhino 8.
 
-The authors of the plugin are Tom Van Mele, Daniele Florenzano, Ricardo Maia Avelino, Alessandro Dell'Endice and Juney Lee. All contributions are listed on [GitHub](https://github.com/BlockResearchGroup/compas-Masonry/graphs/contributors).
+The authors of the plugin are Daniele Florenzano, Baraa Elmoussa, Alessandro Dell'Endice, Ricardo Maia Avelino, Tom Van Mele and Juney Lee. Baraa Elmoussa did most of the work on the solvers behind the plugin, in compas_dem, compas_cra and compas_lmgc90. All contributions are listed on [GitHub](https://github.com/BlockResearchGroup/compas-Masonry/graphs/contributors).
 
 ## SNSF Project
 

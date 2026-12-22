@@ -12,10 +12,11 @@ description = "COMPAS Masonry is a masonry assessment toolbox for Rhino based on
 keywords = []
 # Same list and order as CITATION.cff and .zenodo.json; keep the three in step.
 authors = [
-  { name = "Tom Van Mele", email = "tom.v.mele@gmail.com" },
   { name = "Daniele Florenzano" },
-  { name = "Ricardo Maia Avelino" },
+  { name = "Baraa Elmoussa" },
   { name = "Alessandro Dell'Endice" },
+  { name = "Ricardo Maia Avelino" },
+  { name = "Tom Van Mele", email = "tom.v.mele@gmail.com" },
   { name = "Juney Lee" },
 ]
 license = { file = "LICENSE" }
