@@ -22,9 +22,13 @@ What is drawn (resultants, contact points, normal and friction parts, horizontal
 
 <figure><img src="../../.gitbook/assets/examples_arch_9.png" alt=""><figcaption><p>Forces of the <a href="../../examples/basic/arch.md">Arch</a> example: resultants with their contact points (green) and support reactions (red) (macOS)</p></figcaption></figure>
 
-{% hint style="warning" %}
-**To do:** figure for Displaced.
-{% endhint %}
+### Displaced geometry
+
+`Displaced` and `Both` are offered for LMGC90 and 3DEC, the solvers that compute displacements. Under self-weight alone the blocks move by micrometres or less, so there is nothing to see; under a load or a support displacement the motion shows how the structure opens. Raise `Scale Result Displacements` in [5. Settings](../5-settings.md) to exaggerate it. The scale changes the drawing only, not the printed values.
+
+<figure><img src="../../.gitbook/assets/examples_arch_loads_4.png" alt=""><figcaption><p>Displaced blocks of the arch after one support moved 20 mm outwards, drawn 10 times larger: the joints open as hinges (macOS)</p></figcaption></figure>
+
+<figure><img src="../../.gitbook/assets/examples_arch_loads_6.png" alt=""><figcaption><p>Both: forces and displaced blocks under a point load and a support displacement (macOS)</p></figcaption></figure>
 
 {% hint style="info" %}
 **Under the hood** — reads a [Results](https://blockresearchgroup.github.io/compas_dem/latest/api/generated/compas_dem.problem.Results.html) object (**compas_dem**) from the session.

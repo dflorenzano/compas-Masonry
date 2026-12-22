@@ -14,9 +14,19 @@ and for the stability assessment of (historic) masonry structures.
 The plugin is written entirely in Python using the [COMPAS framework](https://compas.dev),
 and can be installed in Rhino 8 using Yak, the official package manager for Rhino.
 
-{% hint style="warning" %}
-**To do:** welcome text in the voice of the RhinoVAULT About page: who it is for, what it answers, an invitation to share projects.
-{% endhint %}
+It is made for engineers, architects, researchers and students who work with structures made of blocks:
+arches, vaults, domes, walls and stone assemblies, historic or new. With COMPAS Masonry you can:
+
+* build a block model from a template or from your own Rhino geometry, and find the contacts between the blocks;
+* define several analysis problems on one model: self-weight, loads, support displacements, or a combination of them;
+* solve them with different methods (RBE, CRA, LMGC90 or 3DEC) and compare the answers;
+* read the results in the model: contact forces, the line of thrust, support reactions and displaced geometry.
+
+New here? Follow the [Tutorial](introduction/tutorial.md), then open one of the [examples](examples/basic/README.md):
+each comes with its session files, so you can start from any step.
+
+If you use COMPAS Masonry in a project, a course or a publication, we would like to hear about it on the
+[COMPAS forum](https://forum.compas-framework.org/).
 
 ## Open-source Research Platform
 
@@ -38,9 +48,18 @@ which is where its data structures, algorithms and API are documented.
 * [compas_cgal](https://compas.dev/compas_cgal/) — geometry operations (CGAL)
 * [compas_libigl](https://compas.dev/compas_libigl/latest/) — geometry operations (libigl)
 
-{% hint style="warning" %}
-**To do:** COMPAS ecosystem diagram (RhinoVAULT shows one here).
-{% endhint %}
+```mermaid
+graph TD
+    R["Rhino 8"] --> M["COMPAS Masonry"]
+    M --> UI["compas_session, compas_rui<br/>session and user interface"]
+    M --> D["compas_dem<br/>block models, problems, results"]
+    D --> MO["compas_model"]
+    D --> G["compas_cgal, compas_libigl<br/>geometry"]
+    D --> S1["compas_cra<br/>RBE and CRA"]
+    D --> S2["compas_lmgc90<br/>LMGC90"]
+    D --> S3["compas_3dec<br/>Itasca 3DEC"]
+    MO --> C["compas"]
+```
 
 ## Citing COMPAS Masonry
 
@@ -49,6 +68,7 @@ See [Citing COMPAS Masonry](additional-information/citing.md).
 
 ## Disclaimer
 
-{% hint style="warning" %}
-**To do:** disclaimer text (what the results do and do not mean for a structural assessment), consistent with [Legal Terms](additional-information/legal.md).
-{% endhint %}
+COMPAS Masonry is research software. It is developed and tested with care, but it can contain errors, and it comes without any warranty.
+Its results depend on the geometry, the contacts, the material and the boundary conditions you give it, and on the assumptions of the solver you choose.
+They support a structural assessment; they do not replace the judgement of a qualified engineer.
+You use the software and its results at your own risk. See [Legal Terms](additional-information/legal.md).

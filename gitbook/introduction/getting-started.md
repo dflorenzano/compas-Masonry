@@ -9,9 +9,8 @@ It can be installed using Yak, Rhino's package manager. This page will guide you
 
 * [Rhino 8](https://www.rhino3d.com/)
 
-{% hint style="warning" %}
-**To do:** supported operating systems and versions (RhinoVAULT states Windows 10+ / macOS 12+; confirm ours).
-{% endhint %}
+Rhino 8 runs on Windows and macOS; see the [system requirements of Rhino 8](https://www.rhino3d.com/8/system-requirements/).
+COMPAS Masonry 1.0.0 is tested in Rhino 8 on macOS. It is not tested in Rhino on Windows yet: please [report](https://github.com/BlockResearchGroup/compas-Masonry/issues) what you find.
 
 {% hint style="warning" %}
 COMPAS Masonry is available for Rhino 8 **only.**
@@ -26,9 +25,7 @@ COMPAS Masonry is available for Rhino 8 **only.**
 3. Select "COMPAS-Masonry" from the list.
 4. Make sure the latest version is selected, then click Install.
 
-{% hint style="warning" %}
-**To do:** screenshot of the Package Manager (macOS).
-{% endhint %}
+<figure><img src="../.gitbook/assets/package_manager.png" alt=""><figcaption><p>COMPAS-Masonry in the Package Manager; the version number shown depends on the release (macOS)</p></figcaption></figure>
 
 ***
 
@@ -36,9 +33,7 @@ COMPAS Masonry is available for Rhino 8 **only.**
 
 After the installation, you should see the COMPAS Masonry toolbar in the Rhino workspace.
 
-{% hint style="warning" %}
-**To do:** screenshot of the toolbar (macOS).
-{% endhint %}
+<figure><img src="../.gitbook/assets/toolbar.png" alt=""><figcaption><p>The COMPAS Masonry toolbar (macOS)</p></figcaption></figure>
 
 If the toolbar is not visible, you can load it from the "Toolbars" tab in Rhino options.
 To open the "Toolbars" page, type `Toolbars` on the Rhino command line.

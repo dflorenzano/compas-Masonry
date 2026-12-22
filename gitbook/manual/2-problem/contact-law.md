@@ -20,8 +20,16 @@ Sets the contact law (Mohr-Coulomb) and the joint model of the active problem, i
 
 Fields are seeded with the values the problem already has; the defaults above apply to a new problem.
 
+## Which solver uses what
+
+| Parameter | CRA, RBE | LMGC90 | 3DEC |
+| --- | --- | --- | --- |
+| Friction (Phi or Mu) | yes | yes | yes |
+| Cohesion, TensileCutoff | no | no | yes |
+| NormalStiffness, TangentialStiffness | no | no | yes |
+
 {% hint style="warning" %}
-**To do:** say which solvers use which parameters (e.g. the joint stiffnesses).
+A value that a solver does not use is ignored without a message. With CRA, RBE and LMGC90, joints have friction only: no cohesion and no tensile strength, which is the usual safe assumption for masonry with weak or lost mortar.
 {% endhint %}
 
 {% hint style="info" %}

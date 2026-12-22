@@ -6,8 +6,12 @@
 
 Creates the block model: the set of rigid blocks that represents the structure. A block model can be generated from a template, built from Rhino geometry, or loaded from a JSON file.
 
-{% hint style="warning" %}
-**To do:** figure of a generated arch; explain when to use templates vs. Rhino geometry.
+<figure><img src="../../.gitbook/assets/examples_arch_1.png" alt=""><figcaption><p>The blocks of the Arch template with its defaults (macOS)</p></figcaption></figure>
+
+**Template or Rhino geometry?** Use a template to learn the plugin or to study a regular shape by its parameters. Use Rhino geometry for a surveyed or designed structure: model each block as a closed mesh or polysurface, with neighbouring blocks sharing planar faces, so that the contacts can be found.
+
+{% hint style="info" %}
+All lengths are in metres, and Rhino geometry is read as metres too. Densities are in kg/m³ and forces in N, so a model drawn in millimetres gives wrong weights.
 {% endhint %}
 
 ## Sub-commands
@@ -67,10 +71,6 @@ Select closed polysurfaces; each polysurface becomes a block. Used in the [Stack
 | Path | `~/blockmodel.json` |
 
 Reads a compas_dem `BlockModel` from a JSON file, with its supports. Use it for blocks whose faces have more than four sides, which Rhino meshes split. Used in the [Armadillo Vault](../../examples/case-studies/armadillo-vault.md) example.
-
-{% hint style="warning" %}
-**To do:** confirm the length units of the template options.
-{% endhint %}
 
 {% hint style="info" %}
 **Under the hood** — creates a [BlockModel](https://blockresearchgroup.github.io/compas_dem/latest/api/generated/compas_dem.models.BlockModel.html) from **compas_dem**, using the compas_dem templates for Arch, Dome and BarrelVault.

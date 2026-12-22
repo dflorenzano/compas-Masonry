@@ -35,8 +35,25 @@ Point load arrows are drawn to the same scale as the result forces (`Scale Resul
 
 `One` load, or a whole `Group`.
 
+## Types of load
+
+* **Point** — a force in N at a vertex or at the centre of a face of a block.
+* **Surface** — a load in N/m² on a face; the force is the load times the area of the face.
+* **Moment** — a moment in Nm on a block.
+* **BodyForce** — an acceleration in m/s² on all blocks, for example a horizontal one for an equivalent static earthquake load.
+
+<figure><img src="../../.gitbook/assets/examples_arch_loads_1.png" alt=""><figcaption><p>A point load on the crown of the arch (macOS)</p></figcaption></figure>
+
+<figure><img src="../../.gitbook/assets/manual_surface_load.png" alt=""><figcaption><p>A vertical surface load on five blocks (macOS)</p></figcaption></figure>
+
+**Direction** decides how you give the vector. `Type` asks for its components, in world axes: a downward load has a negative z. `Draw` lets you pick two points in the viewport for the direction and asks for the magnitude; the length of the drawn line has no meaning.
+
+<figure><img src="../../.gitbook/assets/examples_arch_loads_input1.png" alt=""><figcaption><p>A typed point load of 10 kN on a face (macOS)</p></figcaption></figure>
+
+**Loading** says how the load is applied over time in LMGC90. `Ramp` grows the load from zero to its full value, which it keeps at the end: use it for a static load.
+
 {% hint style="warning" %}
-**To do:** explain point vs. surface loads and the Type / Draw direction input with figures.
+With LMGC90, an `Instantaneous` load is removed again at the very end of the run, so the stored result does not carry the full load: a 10 kN load on the example arch leaves only 2.5 kN in the reactions. Use `Ramp`.
 {% endhint %}
 
 {% hint style="info" %}

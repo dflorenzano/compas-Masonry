@@ -1,8 +1,8 @@
 # COMPAS Masonry
 
-{% hint style="warning" %}
-**To do:** short history of the plugin (from the COMPAS 1 toolbox to the Rhino 8 plugin), authors and contributors, as on the RhinoVAULT background page. The two sections below are copied unchanged from the 2024 GitBook (`_gitbook/`) and need review: they mention packages and pages that no longer exist.
-{% endhint %}
+COMPAS Masonry started as a computational framework for the assessment of unreinforced masonry, developed at the [Block Research Group](https://block.arch.ethz.ch) of ETH Zurich in the SNSF project described below and presented in 2021 (Iannuzzo et al., reference 6). The Rhino plugin documented here has been developed since September 2024. It is based on COMPAS 2 and runs in the CPython runtime of Rhino 8.
+
+The authors of the plugin are Tom Van Mele, Daniele Florenzano, Ricardo Maia Avelino, Alessandro Dell'Endice and Juney Lee. All contributions are listed on [GitHub](https://github.com/BlockResearchGroup/compas-Masonry/graphs/contributors).
 
 ## SNSF Project
 
@@ -12,11 +12,9 @@ Therefore, since 2018, the Block Research Group has been working on “Practical
 
 The SNSF research results are made available to the scientific and professional community through **COMPAS Masonry**. COMPAS Masonry represents a unique computational framework as it provides a common data management system and connects different tools and methodologies altogether. Therefore, it allows to look at the same assessment problem from different perspectives and opens up the possibility to explore several mechanical scenarios comparing different methodological solutions. Nonetheless, as an open-source framework, it offers to the industry, academy and practitioners the unique opportunity to collaborate, participate in a positive loop, where everyone can contribute.
 
-It bundles different solvers that are built up over a common data management system, compas\_assembly, that provides a fast, direct and robust way to handle complex geometries both in terms of geometric data structures (via graph network theories) and material properties distributions. The main tools developed were **compas\_rbe**, **compas\_tno**, **compas\_prd**, **compas\_cra**, and **compas\_dem**. More information regarding each different solver can be found in the solvers page.
+In the project, solvers were developed for rigid block equilibrium (RBE), coupled rigid-block analysis (CRA), thrust network optimisation (TNO), piecewise rigid displacements (PRD) and discrete element modelling (DEM). The plugin gives access to those that work on block models, through a common data model for blocks, contacts, problems and results, [compas_dem](https://blockresearchgroup.github.io/compas_dem/latest/). The solvers are compared in [Discrete Element Analysis](dea.md).
 
-Beyond the computational developement and implementations of the different masonry solvers, the theoretical foundation developed during the project has been communicated though an extensive list of peer-reviewed and journal publications which are listed here.&#x20;
-
-Additionally, the researchers of the project have participated in workshops and given presentations which are also available through the respective pages.
+The theory behind them is described in the publications below.
 
 ## Publications
 
@@ -38,9 +36,6 @@ A list with the publications originated from the COMPAS Masonry project is avail
 12. Iannuzzo, A., Dell'Endice, A., Van Mele, T., & Block, P. (2021). Numerical limit analysis-based modelling of masonry structures subjected to large displacements. Computers & Structures, 242, 106372. \[[link](https://www.sciencedirect.com/science/article/pii/S0045794920301759)]
 13. Dell'Endice, A., Iannuzzo, A., DeJong, M. J., Van Mele, T., & Block, P. (2021). Modelling imperfections in unreinforced masonry structures: Discrete Element simulations and scale model experiments of a pavilion vault. Engineering Structures, 228, 111499. \[[link](https://doi.org/10.1016/j.engstruct.2020.111499)]
 14. Iannuzzo, A., Van Mele, T., & Block, P. (2020). Piecewise rigid displacement (PRD) method: a limit analysis-based approach to detect mechanisms and internal forces through two dual energy criteria. Mechanics Research Communications, 107, 103557. \[[link](https://doi.org/10.1016/j.mechrescom.2020.103557)]
-
-Papers in preparation or submitted for review:&#x20;
-
-1. Dell’Endice A., DeJong M.J., Van Mele T., & Block P., Structural Analysis of Unreinforced Masonry Spiral Staircases using Discrete Element Modelling. _Submitted for review_&#x20;
-2. Fugger R, Maia Avelino R, Iannuzzo A, de Felice G., & Block P. A new numerical limit analysis-based strategy to retrofit masonry curved structures with FRCM systems. _Submitted for review_ - ECCOMAS2022 Conference&#x20;
-3. Maia Avelino, R., Iannuzzo, A., Van Mele, T., & Block, P. (2022). An energy-based strategy to find internal stress states compatible with general boundary displacements in masonry structures. _In preparation_
+15. Dell'Endice, A., DeJong, M. J., Van Mele, T., & Block, P. (2022). Structural analysis of unreinforced masonry spiral staircases using Discrete Element modelling. Structures, 214-232. \[[link](https://doi.org/10.1016/j.istruc.2022.10.070)]
+16. Fugger, R., Maia Avelino, R., Iannuzzo, A., Block, P., & de Felice, G. (2022). A new numerical limit analysis-based strategy to retrofit masonry curved structures with FRCM systems. In 8th European Congress on Computational Methods in Applied Sciences and Engineering (ECCOMAS). \[[link](https://doi.org/10.23967/eccomas.2022.020)]
+17. Maia Avelino, R., Iannuzzo, A., Van Mele, T., & Block, P. (2022). An energy-based strategy to find admissible thrust networks compatible with foundation settlements in masonry structures. Mechanics Research Communications, 125. \[[link](https://www.research-collection.ethz.ch/handle/20.500.11850/573482)]

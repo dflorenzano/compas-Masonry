@@ -2,9 +2,19 @@
 
 ## COMPAS Masonry workflow
 
-{% hint style="warning" %}
-**To do:** workflow diagram (Model → Problem → Solve → Results), as RhinoVAULT shows for TNA.
-{% endhint %}
+```mermaid
+graph TD
+    subgraph Model
+        A["Blocks"] --> B["Contacts"] --> C["Supports"] --> D["Materials"]
+    end
+    subgraph Problem
+        E["Create problem"] --> F["Contact law"] --> H["Solver"] --> I["Loads and displacements<br/>(optional)"]
+    end
+    D --> E
+    I --> S["Solve"]
+    S --> R["Results: show, print, per block"]
+    R -. "duplicate the problem<br/>to compare cases" .-> E
+```
 
 The workflow of COMPAS Masonry has four main steps and two auxiliary steps.
 
@@ -88,6 +98,10 @@ COMPAS Masonry includes the following Rhino commands, which can be executed from
 
 All commands are also accessible through the toolbar. From left to right: the start button, the session utilities and settings, then the Model, Problem and Results groups.
 
-{% hint style="warning" %}
-**To do:** toolbar screenshot (macOS). Open decision (plan §4.4, Q11): reorder `resources/rui/ui.json` so the toolbar follows the manual numbering (Model, Problem, Results, then Settings and Utilities), as in RhinoVAULT.
-{% endhint %}
+<figure><img src="../.gitbook/assets/toolbar.png" alt=""><figcaption><p>The COMPAS Masonry toolbar (macOS)</p></figcaption></figure>
+
+### Layers
+
+Everything the plugin draws is on layers under `Masonry`: the blocks and supports under `Masonry::Model`, and one layer per problem with its loads, displacements and results. Switch a layer off to compare cases in one view.
+
+<figure><img src="../.gitbook/assets/rhino_window.png" alt=""><figcaption><p>Rhino with the toolbar at the top and the Masonry layers of four problems on the right (macOS)</p></figcaption></figure>

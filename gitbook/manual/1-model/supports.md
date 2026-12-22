@@ -21,12 +21,12 @@ Select supports to turn them back into free blocks.
 Remove all supports.
 
 {% hint style="info" %}
-Supports are copied onto each problem when the problem is created. When you change the supports and problems already exist, the command offers to update them.
+Supports belong to the model, not to a problem: all problems use the same supports, and a solver reads them when it starts. After you change the supports, solve again; stored results are not updated.
 {% endhint %}
 
-{% hint style="warning" %}
-**To do:** figure; describe how supports are drawn (layer `Masonry::Model::Supports`).
-{% endhint %}
+A support is fixed: it does not move unless a problem prescribes a [displacement](../2-problem/displacements.md) on it. Supports are drawn in red on the layer `Masonry::Model::Supports`, the other blocks on `Masonry::Model::Blocks`.
+
+<figure><img src="../../.gitbook/assets/examples_arch_4.png" alt=""><figcaption><p>The two springing blocks of the arch as supports (macOS)</p></figcaption></figure>
 
 {% hint style="info" %}
 **Under the hood** — sets `is_support` on the blocks of the [BlockModel](https://blockresearchgroup.github.io/compas_dem/latest/api/generated/compas_dem.models.BlockModel.html) (**compas_dem**).
