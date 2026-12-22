@@ -1,7 +1,8 @@
-"""Shared steps of the headless template examples.
+"""Shared steps of the headless examples.
 
 Each example script builds its model from a compas_dem template with the same
-defaults as `Model_blocks`, then runs the steps of its GitBook page in the order
+defaults as `Model_blocks`, or reads the blocks imported in Rhino from the step 1
+session file of its GitBook page (`page_model`), then runs the steps of its GitBook page in the order
 the commands run them: material (`Model_material` + `Model_materialassign`),
 contacts (`Model_contacts`), supports (`Model_supports`), problem and contact law
 (`Problem_create`, `Problem_contactlaw`), and one solve per solver
@@ -15,15 +16,16 @@ Checks (PLAN_release_v1 D10):
   blocks, to 1e-6 (CRA, RBE) or 1e-3 (LMGC90, a dynamic solve) relative;
 - LMGC90 does not break: no block moves more than 1 % of the largest block
   diameter (D17: the example pages show LMGC90 results only when it holds);
-- rigid-block vs LMGC90: the largest support reaction of the first solver and
-  of LMGC90 are printed with their relative difference, as a report and not a
+- the largest support reaction of each solver is printed, as a report and not a
   pass/fail;
 - force scale (PLAN D14): the largest support reaction over the weight of the
   heaviest block, the number `MasonrySession._force_scale` draws against.
 """
 
+import pathlib
 import sys
 
+import compas
 from compas_dem.analysis.resolve import _element_mass
 from compas_dem.material import Stone
 from compas_dem.problem import Problem
@@ -40,6 +42,17 @@ LMGC90 = {"duration": 1.0, "n_steps": 100}  # Problem_setsolver defaults
 
 TOLERANCE = {"CRA": 1e-6, "RBE": 1e-6, "LMGC90": 1e-3}
 BREAK_RATIO = 0.01
+
+ASSETS = pathlib.Path(__file__).parent.parent / "gitbook" / ".gitbook" / "assets"
+
+
+def page_model(name):
+    """The blocks of an example page: the model of its step 1 session file.
+
+    The geometry of these examples is imported in Rhino, so the session file is
+    its only copy in the repository.
+    """
+    return compas.json_load(ASSETS / f"examples_{name}_1.json")["analysis"].model
 
 
 def lowest_blocks(model, tolerance=1e-3):
@@ -59,13 +72,16 @@ def block_diameter(model):
     return largest
 
 
-def prepare(model):
-    """Material, contacts and supports: the Model_* steps of every example page."""
+def prepare(model, contact_tolerance=CONTACT_TOLERANCE):
+    """Material, contacts and supports: the Model_* steps of every example page.
+
+    A model that already has supports (an imported BlockModel) keeps them."""
     material = Stone.from_predefined_material(MATERIAL)
     model.add_material(material)
     model.assign_material(material, elements=list(model.elements()))
-    model.compute_contacts(tolerance=CONTACT_TOLERANCE, minimum_area=CONTACT_MINIMUM_AREA)
-    model.add_supports(lowest_blocks(model))
+    model.compute_contacts(tolerance=contact_tolerance, minimum_area=CONTACT_MINIMUM_AREA)
+    if not any(block.is_support for block in model.elements()):
+        model.add_supports(lowest_blocks(model))
     return model
 
 
@@ -81,9 +97,9 @@ def solve(model, solver):
     return results
 
 
-def run(name, model, solvers=("CRA", "RBE", "LMGC90")):
+def run(name, model, solvers=("CRA", "RBE", "LMGC90"), contact_tolerance=CONTACT_TOLERANCE, tolerance=TOLERANCE):
     """Prepare, solve with each of `solvers`, check, print. Returns True if every check passes."""
-    prepare(model)
+    prepare(model, contact_tolerance)
     blocks = list(model.elements())
     supports = [block.graphnode for block in blocks if block.is_support]
     weight = sum(_element_mass(block) * 9.81 for block in blocks if not block.is_support)
@@ -100,7 +116,7 @@ def run(name, model, solvers=("CRA", "RBE", "LMGC90")):
         reactions = support_reactions(results, model)
         total = [sum(r[i] for _, r, _ in reactions) for i in range(3)]
         error = abs(total[2] - weight) / weight
-        ok = error < TOLERANCE[key]
+        ok = error < tolerance[key]
         largest[key] = max(m for _, _, m in reactions)
         line = f"{key:<7} sum Rz {total[2] / 1000:10.4f} kN  rel. error {error:.1e}  {'PASS' if ok else 'FAIL'}"
         if key == "LMGC90":
@@ -111,14 +127,12 @@ def run(name, model, solvers=("CRA", "RBE", "LMGC90")):
         print(line)
         passed = passed and ok
 
-    first = solvers[0]
-    difference = abs(largest[first] - largest["LMGC90"]) / largest["LMGC90"]
-    print(f"largest reaction: {first} {largest[first] / 1000:.4f} kN, LMGC90 {largest['LMGC90'] / 1000:.4f} kN ({difference:.1%} apart, reported only)")
+    print("largest reaction: " + ", ".join(f"{key} {value / 1000:.4f} kN" for key, value in largest.items()) + " (reported only)")
     heaviest = max(_element_mass(block) * 9.81 for block in blocks)
-    print(f"force scale: largest reaction / heaviest block weight = {largest['LMGC90'] / heaviest:.2f}")
+    print(f"force scale: largest reaction / heaviest block weight = {largest[solvers[-1]] / heaviest:.2f}")
     print("ALL CHECKS PASS" if passed else "SOME CHECKS FAIL")
     return passed
 
 
-def main(name, model, solvers=("CRA", "RBE", "LMGC90")):
-    sys.exit(0 if run(name, model, solvers) else 1)
+def main(name, model, **options):
+    sys.exit(0 if run(name, model, **options) else 1)

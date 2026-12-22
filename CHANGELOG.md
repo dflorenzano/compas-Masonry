@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * `Results_print` contacts: an `e/e_max` column, where the resultant crosses the contact face (0 at its centre, 1 at its edge).
 * GitBook assets of the Arch and Barrel vault examples: one image and one session file per step, from Rhino runs of the plugin.
 * GitBook: example pages for the Arch and the Barrel Vault, and release notes for 1.0.0.
+* GitBook: example pages for the Stack of Blocks, Wall, Cross Vault, Dome, Pavilion Vault and Armadillo Vault, with their geometry files, and `examples/` scripts that read the blocks from the session files of the pages.
 * `CITATION.cff` and `.zenodo.json`: citation metadata for GitHub (*Cite this repository*) and Zenodo.
 * README: development install, citing section, compas_cra and compas_lmgc90 in the package list.
 
@@ -51,6 +52,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * The result windows of `Results_print` and `Results_block` widen to fit their tables.
 * Version 1.0.0 for the Python package and the Rhino plugin (`.rhproj` was 0.5.2, the package 0.4.2); `bump-my-version` now bumps both, and stops before writing any file if `CHANGELOG.md` has no `## Unreleased` section.
 * Project URLs in `pyproject.toml` point to the GitBook and to `BlockResearchGroup/compas-Masonry` (they named a `compas_masonry` repository and docs site that do not exist), and the authors list matches `CITATION.cff`.
+* Fixed the direction of contact forces and reactions for blocks whose centroid lies past the contact, such as L-shaped corner supports: the reactions of the pavilion vault summed to 263 kN for 399 kN of weight. `force_on(vector, node, edge)` now reads the direction from the edge, which compas_dem Results fix for every solver, instead of guessing it from the block centroids; `block_centroids` is removed.
+* Fixed the "fall back to the joint centroid" warning, which also counted contacts without force.
+* GitBook examples show a model image only at the steps that change the viewport.
 * GitBook manual: CRA and RBE apply loads, one sign convention and one force scale, contact points and e/e_max, LMGC90 last time step and CRA virtual displacements, BarrelVault defaults, Dome template limit. Site title without "WIP".
 
 ### Removed

@@ -46,8 +46,6 @@ Create a limestone material (density 2200 kg/m³) and assign it to all blocks. T
 
 <figure><img src="../../.gitbook/assets/examples_arch_3_input3.png" alt=""><figcaption><p>Assign the material to all blocks (macOS)</p></figcaption></figure>
 
-<figure><img src="../../.gitbook/assets/examples_arch_3.png" alt=""><figcaption><p>All blocks carry the LIMESTONE material (macOS)</p></figcaption></figure>
-
 {% file src="../../.gitbook/assets/examples_arch_3.json" %}
 
 ## 4. Supports
@@ -70,8 +68,6 @@ Create a problem, `Problem_1`. A problem holds what is asked of the model: the c
 
 <figure><img src="../../.gitbook/assets/examples_arch_5_input.png" alt=""><figcaption><p>Name the problem (macOS)</p></figcaption></figure>
 
-<figure><img src="../../.gitbook/assets/examples_arch_5.png" alt=""><figcaption><p>Problem_1 is created (macOS)</p></figcaption></figure>
-
 {% file src="../../.gitbook/assets/examples_arch_5.json" %}
 
 ## 6. Contact law
@@ -81,8 +77,6 @@ Create a problem, `Problem_1`. A problem holds what is asked of the model: the c
 Keep the defaults: Mohr-Coulomb friction with a friction angle of 35° (μ = 0.70), no cohesion, no tensile strength, and the joint stiffnesses kn = 1 × 10¹¹ Pa and kt = 7 × 10¹⁰ Pa. See [2b. Contact Law](../../manual/2-problem/contact-law.md).
 
 <figure><img src="../../.gitbook/assets/examples_arch_6_input.png" alt=""><figcaption><p>The contact law with its defaults (macOS)</p></figcaption></figure>
-
-<figure><img src="../../.gitbook/assets/examples_arch_6.png" alt=""><figcaption><p>The contact law is set; the model does not change (macOS)</p></figcaption></figure>
 
 {% file src="../../.gitbook/assets/examples_arch_6.json" %}
 
@@ -94,8 +88,6 @@ Choose LMGC90 with its defaults (duration 1 s, 100 steps). LMGC90 returns contac
 
 <figure><img src="../../.gitbook/assets/examples_arch_7_input.png" alt=""><figcaption><p>Choose LMGC90 and keep its defaults (macOS)</p></figcaption></figure>
 
-<figure><img src="../../.gitbook/assets/examples_arch_7.png" alt=""><figcaption><p>LMGC90 is the solver of Problem_1 (macOS)</p></figcaption></figure>
-
 {% file src="../../.gitbook/assets/examples_arch_7.json" %}
 
 ## 8. Solve
@@ -105,8 +97,6 @@ Choose LMGC90 with its defaults (duration 1 s, 100 steps). LMGC90 returns contac
 Solve the problem. The result set is stored on the problem with the solver name and the time it ran (`LMGC90_<date>`); nothing is drawn yet. See [3. Solve](../../manual/3-solve.md).
 
 <figure><img src="../../.gitbook/assets/examples_arch_8_log.png" alt=""><figcaption><p>The Command History after the solve (macOS)</p></figcaption></figure>
-
-<figure><img src="../../.gitbook/assets/examples_arch_8.png" alt=""><figcaption><p>The arch after the solve: the result is stored, not drawn (macOS)</p></figcaption></figure>
 
 {% file src="../../.gitbook/assets/examples_arch_8.json" %}
 

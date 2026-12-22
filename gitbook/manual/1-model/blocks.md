@@ -36,7 +36,7 @@ Creates the block model: the set of rigid blocks that represents the structure. 
 | OuterRadiusOculus | 3.5 |  |
 
 {% hint style="warning" %}
-With the current compas_dem, the joints between the rings of the `Dome` template do not lie on a common plane, so `CM_Model_contacts` finds no contacts between the rings and the dome cannot be solved. Use a dome from Rhino geometry until this is fixed in compas_dem.
+With the current compas_dem, the joints between the rings of the `Dome` template do not lie on a common plane, so `CM_Model_contacts` finds no contacts between the rings and the dome cannot be solved. Use a dome from Rhino geometry until this is fixed in compas_dem, as in the [Dome](../../examples/historical-typologies/dome.md) example.
 {% endhint %}
 
 ### BarrelVault
@@ -54,11 +54,11 @@ The defaults give 40 blocks, which CRA, RBE and LMGC90 each solve in about a sec
 
 ### RhinoMeshes
 
-Select Rhino meshes; each mesh becomes a block.
+Select Rhino meshes; each mesh becomes a block. The meshes must be closed; vertices that lie at the same point are welded first. Hide the original meshes afterwards, because the block model is drawn in the same place. Used in the [Wall](../../examples/basic/wall.md), [Cross Vault](../../examples/historical-typologies/cross-vault.md), [Dome](../../examples/historical-typologies/dome.md) and [Pavilion Vault](../../examples/historical-typologies/pavilion-vault.md) examples.
 
 ### RhinoPolysurfaces
 
-Select closed polysurfaces; each polysurface becomes a block.
+Select closed polysurfaces; each polysurface becomes a block. Used in the [Stack of Blocks](../../examples/basic/stack.md) example.
 
 ### Json
 
@@ -66,8 +66,10 @@ Select closed polysurfaces; each polysurface becomes a block.
 | --- | --- |
 | Path | `~/blockmodel.json` |
 
+Reads a compas_dem `BlockModel` from a JSON file, with its supports. Use it for blocks whose faces have more than four sides, which Rhino meshes split. Used in the [Armadillo Vault](../../examples/case-studies/armadillo-vault.md) example.
+
 {% hint style="warning" %}
-**To do:** confirm the one-line descriptions of RhinoMeshes / RhinoPolysurfaces / Json, and the length units of the template options.
+**To do:** confirm the length units of the template options.
 {% endhint %}
 
 {% hint style="info" %}
