@@ -20,11 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * GitBook assets of the Arch and Barrel vault examples: one image and one session file per step, from Rhino runs of the plugin.
 * GitBook: example pages for the Arch and the Barrel Vault, and release notes for 1.0.0.
 * GitBook: example pages for the Stack of Blocks, Wall, Cross Vault, Dome, Pavilion Vault and Armadillo Vault, with their geometry files, and `examples/` scripts that read the blocks from the session files of the pages.
+* GitBook: Loads and displacements section on the Arch page (point load, support displacement, both), and `examples/arch_loads.py`.
+* `examples/solver_checks.py`: reproduces the open points of the solvers and says which are fixed.
+* GitBook: COMPAS Integration page, 3DEC stage dialogs, which solver uses which contact parameter, meaning of every setting, FAQ, and the missing figures of the manual.
 * `CITATION.cff` and `.zenodo.json`: citation metadata for GitHub (*Cite this repository*) and Zenodo.
 * README: development install, citing section, compas_cra and compas_lmgc90 in the package list.
 
 ### Changed
 
+* GitBook: corrected two outdated statements (supports are read from the model at solve time; CRA and RBE apply loads).
 * Fixed support reactions pointing down for LMGC90 results. CRA stores a contact force on the second block of an edge, LMGC90 on the first, and `support_reactions` read the sign from the contact normal, which is correct for CRA only. Each reaction is now oriented away from its support, so CRA and LMGC90 agree.
 * Fixed `Results_block` labelling every block with all bodies (`body 1-2-…-13`) for CRA and RBE results: it now reports each block's own displacement.
 * Fixed the `BarrelVault` template in `Model_blocks` making the first and last rows supports. Like `Arch` and `Dome`, it now starts without supports.
