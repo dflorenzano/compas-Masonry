@@ -118,6 +118,13 @@ filename = "COMPAS-Masonry.rhproj"
 search = "\"version\": \"{current_version}\""
 replace = "\"version\": \"{new_version}\""
 
+# The commands and the package ship apart (Yak and PyPI): the pin makes Rhino
+# install the package the commands were written for.
+[[tool.bumpversion.files]]
+glob = "commands/*.py"
+search = "# r: compas_masonry>={current_version}"
+replace = "# r: compas_masonry>={new_version}"
+
 # ============================================================================
 # replace setup.cfg
 # ============================================================================

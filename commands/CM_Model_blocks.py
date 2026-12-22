@@ -1,6 +1,6 @@
 #! python3
 # venv: brg-csd
-# r: compas_masonry>=0.4.1
+# r: compas_masonry>=1.0.0
 
 """Model_blocks_options — RhinoCommon variant of Model_blocks.
 

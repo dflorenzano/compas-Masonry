@@ -1,6 +1,6 @@
 #! python3
 # venv: brg-csd
-# r: compas_masonry>=0.4.1
+# r: compas_masonry>=1.0.0
 
 """Problem_loads — add and remove loads on a Problem.
 

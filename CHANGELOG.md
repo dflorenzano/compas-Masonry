@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * `compas_masonry.forms.report.show_report`: shows a result table in compas_rui's `InfoForm` with a monospace font.
 * `compas_masonry.results.for_model`: splits stored result sets into those solved on a given model and the rest.
-* `compas_masonry.results.force_on` and `block_centroids`: give a contact force as the force on a named block from its neighbour.
+* `compas_masonry.results.force_on`: gives a contact force as the force on a named block from its neighbour.
 * `compas_masonry.results.stored_transformation`: the motion of a block as solved, without the display amplification.
 * `examples/arch.py` and `examples/barrel_vault.py`: headless runs of the GitBook template examples, with equilibrium and LMGC90 checks (`python examples/arch.py`).
 * `environment-release.yml`: the unreleased solver stack this release is tested on, pinned by commit.
@@ -50,10 +50,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Result forces are drawn at `Scale Result Forces` 0.4 by default (was 1.0), so the largest reaction is about a quarter of the span.
 * `Model_blocks > BarrelVault` builds 9 x 4 blocks by default (was 20 x 20, 410 blocks, too slow to solve).
 * The result windows of `Results_print` and `Results_block` widen to fit their tables.
-* Version 1.0.0 for the Python package and the Rhino plugin (`.rhproj` was 0.5.2, the package 0.4.2); `bump-my-version` now bumps both, and stops before writing any file if `CHANGELOG.md` has no `## Unreleased` section.
+* Version 1.0.0 for the Python package and the Rhino plugin (`.rhproj` was 0.5.2, the package 0.4.2); `bump-my-version` now bumps both, and stops before writing any file if `CHANGELOG.md` has no Unreleased section.
 * Project URLs in `pyproject.toml` point to the GitBook and to `BlockResearchGroup/compas-Masonry` (they named a `compas_masonry` repository and docs site that do not exist), and the authors list matches `CITATION.cff`.
-* Fixed the direction of contact forces and reactions for blocks whose centroid lies past the contact, such as L-shaped corner supports: the reactions of the pavilion vault summed to 263 kN for 399 kN of weight. `force_on(vector, node, edge)` now reads the direction from the edge, which compas_dem Results fix for every solver, instead of guessing it from the block centroids; `block_centroids` is removed.
+* Fixed the direction of contact forces and reactions for blocks whose centroid lies past the contact, such as L-shaped corner supports: the reactions of the pavilion vault summed to 263 kN for 399 kN of weight. `force_on(vector, node, edge)` now reads the direction from the edge, which compas_dem Results fix for every solver, instead of guessing it from the block centroids.
 * Fixed the "fall back to the joint centroid" warning, which also counted contacts without force.
+* The Rhino commands require compas_masonry 1.0.0 or newer (was 0.4.1), so Rhino does not run them on an older installed package; `bump-my-version` keeps the pin in step.
 * GitBook examples show a model image only at the steps that change the viewport.
 * GitBook manual: CRA and RBE apply loads, one sign convention and one force scale, contact points and e/e_max, LMGC90 last time step and CRA virtual displacements, BarrelVault defaults, Dome template limit. Site title without "WIP".
 
@@ -61,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * compas_tna and compas_tno from the requirements, with the TNA form-diagram scene object and the `FormDiagram` / `Envelope` sections of `Session_settings`. TNA ships with RhinoVAULT. Stored settings files that still hold those sections load as before.
 * The unused `session["params"]` write in `Session_clear`.
+* compas_rbe from the requirements: nothing imports it, compas_cra solves RBE.
 
 
 ## [0.4.2] 2026-09-01
