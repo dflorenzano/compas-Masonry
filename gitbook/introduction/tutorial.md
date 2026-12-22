@@ -70,6 +70,6 @@ The two reactions are 26.25 kN each. Their vertical parts add up to 47.40 kN, th
 
 ## Next
 
-* Put a load on the arch and move one of its supports: [Loads and displacements](../examples/basic/arch.md#loads-and-displacements).
+* Put a load on the arch and move one of its supports: [Arch with Loads and Displacements](../examples/basic/arch-loads.md).
 * Solve the same problem with `CRA` or `RBE` and compare the thrust: [Discrete Element Analysis](../background/dea.md).
 * Start from your own geometry: [Wall](../examples/basic/wall.md) and [Stack of Blocks](../examples/basic/stack.md).

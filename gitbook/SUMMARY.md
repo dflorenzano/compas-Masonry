@@ -38,6 +38,7 @@
 * [Basic Assemblies](examples/basic/README.md)
   * [Stack of Blocks](examples/basic/stack.md)
   * [Arch](examples/basic/arch.md)
+  * [Arch with Loads and Displacements](examples/basic/arch-loads.md)
   * [Wall](examples/basic/wall.md)
 * [Case Studies](examples/case-studies/README.md)
   * [Armadillo Vault](examples/case-studies/armadillo-vault.md)

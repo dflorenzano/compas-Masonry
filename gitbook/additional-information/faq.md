@@ -12,7 +12,7 @@ CRA and RBE apply self-weight and loads, but not prescribed displacements. A pro
 
 ### Why do I see no displacements?
 
-RBE computes none, and CRA only virtual ones, which are not drawn. With LMGC90 or 3DEC, choose `Displaced` or `Both` in `CM_Results_show`. Under self-weight alone the blocks hardly move; add a load or a support displacement and raise `Scale Result Displacements` in [5. Settings](../manual/5-settings.md). See the [Arch](../examples/basic/arch.md#loads-and-displacements) example.
+RBE computes none, and CRA only virtual ones, which are not drawn. With LMGC90 or 3DEC, choose `Displaced` or `Both` in `CM_Results_show`. Under self-weight alone the blocks hardly move; add a load or a support displacement and raise `Scale Result Displacements` in [5. Settings](../manual/5-settings.md). See the [Arch with Loads and Displacements](../examples/basic/arch-loads.md) example.
 
 ### Why do two solvers give a different thrust?
 

@@ -1,4 +1,4 @@
-"""Arch under a point load and a support displacement (GitBook: Arch > Loads and displacements).
+"""Arch under a point load and a support displacement (GitBook: Arch with Loads and Displacements).
 
 The arch of `arch.py` solved with LMGC90 for four problems: self-weight, a 10 kN
 point load on the crown, one support moved 20 mm outwards, and both together.

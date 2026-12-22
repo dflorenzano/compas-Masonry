@@ -8,4 +8,4 @@ A problem is one analysis case on the model. A model can carry several, for exam
 * [2d. Loads](loads.md): optional; the self-weight is always included.
 * [2e. Displacements](displacements.md): optional; for example a support that settles.
 
-The [Arch](../../examples/basic/arch.md#loads-and-displacements) example compares four problems on one model.
+The [Arch with Loads and Displacements](../../examples/basic/arch-loads.md) example compares four problems on one model.

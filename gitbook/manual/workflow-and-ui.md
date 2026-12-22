@@ -2,20 +2,6 @@
 
 ## COMPAS Masonry workflow
 
-```mermaid
-graph TD
-    subgraph Model
-        A["Blocks"] --> B["Contacts"] --> C["Supports"] --> D["Materials"]
-    end
-    subgraph Problem
-        E["Create problem"] --> F["Contact law"] --> H["Solver"] --> I["Loads and displacements<br/>(optional)"]
-    end
-    D --> E
-    I --> S["Solve"]
-    S --> R["Results: show, print, per block"]
-    R -. "duplicate the problem<br/>to compare cases" .-> E
-```
-
 The workflow of COMPAS Masonry has four main steps and two auxiliary steps.
 
 {% stepper %}

@@ -59,6 +59,13 @@ graph TD
     D --> S2["compas_lmgc90<br/>LMGC90"]
     D --> S3["compas_3dec<br/>Itasca 3DEC"]
     MO --> C["compas"]
+    classDef app fill:#dbeafe,stroke:#2563eb,color:#0f172a
+    classDef core fill:#f1f5f9,stroke:#64748b,color:#0f172a
+    classDef solver fill:#ffedd5,stroke:#ea580c,color:#0f172a
+    class R,M app
+    class UI,D,MO,G,C core
+    class S1,S2,S3 solver
+    linkStyle default stroke:#64748b
 ```
 
 ## Citing COMPAS Masonry
