@@ -45,7 +45,6 @@ from compas_masonry.inputs import Options
 from compas_masonry.results import CSV_HEADER
 from compas_masonry.results import FORCE_UNIT
 from compas_masonry.results import STRESS_UNIT
-from compas_masonry.results import block_centroids
 from compas_masonry.results import block_displacements
 from compas_masonry.results import block_result_rows
 from compas_masonry.results import contact_openings
@@ -97,11 +96,10 @@ def selected_blocks(session, model):
     return sorted(set(out))
 
 
-def block_report(node, displacements, stresses, openings, resultants, centroids):
+def block_report(node, displacements, stresses, openings, resultants):
     """Everything known about one block in this result set.
 
-    Fx/Fy/Fz are the force ON this block from the other one (`force_on`): the
-    stored vector belongs to either block, depending on the solver (triage B04).
+    Fx/Fy/Fz are the force ON this block from the other one (`force_on`).
     """
     contacts = []
     for _, vector, magnitude, edge in resultants:
@@ -113,7 +111,7 @@ def block_report(node, displacements, stresses, openings, resultants, centroids)
             {
                 "with": other,
                 "label": label,
-                "force": force_on(vector, node, other, centroids),
+                "force": force_on(vector, node, edge),
                 "magnitude": magnitude,
                 "stress": stresses.get(label),
                 "opening": openings.get(label),
@@ -303,7 +301,6 @@ def RunCommand():
 
     # derived once for the whole set, then filtered per block
     resultants = contact_resultants(results)
-    centroids = block_centroids(model)
     stresses = {label: value for value, _, label in face_stresses(results)}
     openings = {label: value for value, _, label in contact_openings(results)}
 
@@ -327,7 +324,7 @@ def RunCommand():
 
     reports = []
     for node, guid in blocks:
-        report = block_report(node, displacements, stresses, openings, resultants, centroids)
+        report = block_report(node, displacements, stresses, openings, resultants)
         reports.append(report)
         if output["tag"]:
             tag_block(session, guid, key, report)

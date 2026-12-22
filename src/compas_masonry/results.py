@@ -28,7 +28,6 @@ __all__ = [
     "tension_report",
     "block_displacements",
     "stored_transformation",
-    "block_centroids",
     "force_on",
     "support_reactions",
     "support_reaction_points",
@@ -262,7 +261,7 @@ def application_points(results) -> tuple:
     """
     solved, centroid, dropped = [], [], []
     for edge in results.edges():
-        if not results.resultant_global(edge):
+        if not any(results.resultant_global(edge) or ()):  # an unloaded contact is [0, 0, 0]
             continue
         label = _edge_label(edge)
         if results.thrust_point(edge) is not None:
@@ -509,29 +508,21 @@ def block_displacements(results, model, per_block=False) -> list:
     return out
 
 
-def block_centroids(model) -> dict:
-    """`{node: [x, y, z]}` — the centroid of every block, for `force_on`."""
-    return {block.graphnode: list(block.modelgeometry.centroid()) for block in model.elements()}
+def force_on(vector, node, edge) -> list:
+    """The contact force of `edge`, as the force ON `node`, one of its two blocks.
 
+    compas_dem Results store the force of an edge (u, v) as the force on v, for
+    every solver, and turn older files to it on load. Every table that prints
+    Fx/Fy/Fz (`Results_block`, its CSV, the `Results_print` contacts) and
+    `support_reactions` use this one rule.
 
-def force_on(vector, node, other, centroids) -> list:
-    """The contact force between `node` and `other`, as the force ON `node`.
-
-    The stored vector has no fixed owner: for the same edge (u, v) CRA stores the
-    force on v and LMGC90 the force on u (triage B04). So the owner is resolved
-    geometrically, as the compas_dem viewer does: a contact pushes a block away
-    from its neighbour. Every table that prints Fx/Fy/Fz (`Results_block`, its
-    CSV, the `Results_print` contacts) and `support_reactions` use this one rule.
-
-    A block without a centroid returns the vector unchanged.
+    Until 2026-12-22 the owner was guessed from the block centroids ("a contact
+    pushes a block away from its neighbour"), because LMGC90 results stored the
+    force on u (triage B04). That guess is wrong for a block whose centroid lies
+    past the contact, such as an L-shaped corner support: on the pavilion vault
+    it flipped 26 forces and the reactions summed to 263 kN for 399 kN of weight.
     """
-    if node not in centroids or other not in centroids:
-        return list(vector)
-    # ponytail: assumes the contact is net compressive (true for every no-tension
-    # solve); a net-tensile contact from a CRA penalty solve comes out flipped.
-    # Use the backend's stored body if that matters.
-    away = [centroids[node][i] - centroids[other][i] for i in range(3)]
-    if sum(a * f for a, f in zip(away, vector)) >= 0:
+    if node == edge[1]:
         return list(vector)
     return [-f for f in vector]
 
@@ -539,20 +530,13 @@ def force_on(vector, node, other, centroids) -> list:
 def support_reactions(results, model) -> list:
     """[(node, [Rx, Ry, Rz], magnitude), …] — total contact force on each support.
 
-    The reaction is the force the support exerts ON the structure, so every
-    support contact is oriented to push AWAY from the support — resolved
-    geometrically, the way the compas_dem viewer does, and never from a stored
-    normal or from the edge order. The backends disagree on both: for the same
-    edge (u, v), CRA stores the force on v and LMGC90 the force on u (`_signed`
-    in `compas_dem/analysis/lmgc90.py`). Reading the sign from the contact
-    normal gave the right answer for CRA and inverted every LMGC90 reaction to
-    point down (triage B04, 2026-11-04).
+    The reaction is the force the support exerts ON the structure: the force on
+    the other block of every contact of the support (`force_on`).
 
     Verified on the 15-block S0 arch: both supports give Rz = +25.852 kN, half
     the non-support weight, for CRA and for LMGC90.
     """
     blocks = {block.graphnode: block for block in model.elements()}
-    centroids = block_centroids(model)
 
     out = []
     for node, block in blocks.items():
@@ -565,14 +549,14 @@ def support_reactions(results, model) -> list:
             if node not in edge:
                 continue
             other = edge[1] if edge[0] == node else edge[0]
-            if other not in centroids:
+            if other not in blocks:
                 continue
             force = results.resultant_global(edge)
             if not force:
                 continue
 
             # the support pushes ON the structure: the force on `other`, from `node`
-            reaction = [r + f for r, f in zip(reaction, force_on(force, other, node, centroids))]
+            reaction = [r + f for r, f in zip(reaction, force_on(force, other, edge))]
             found = True
 
         if found:

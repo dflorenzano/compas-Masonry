@@ -32,7 +32,6 @@ from compas_masonry.inputs import choose
 from compas_masonry.results import FORCE_UNIT
 from compas_masonry.results import STRESS_UNIT
 from compas_masonry.results import application_point_report
-from compas_masonry.results import block_centroids
 from compas_masonry.results import block_displacements
 from compas_masonry.results import contact_openings
 from compas_masonry.results import contact_resultants
@@ -125,13 +124,12 @@ def print_contacts(results, model) -> None:
     )
     # Fx/Fy/Fz: the force ON the first block of the label, from the second. The
     # stored vector belongs to either block, depending on the solver (triage B04).
-    centroids = block_centroids(model)
     print("\nFx, Fy, Fz: force on the first block of the contact, from the second.")
     print("e/e_max: where the resultant crosses the contact face, 0 at its centre, 1 at its edge.")
     print(header)
     print("-" * len(header))
     for _, vector, magnitude, edge in sorted(resultants, key=lambda row: -row[2]):
-        vector = force_on(vector, edge[0], edge[1], centroids)
+        vector = force_on(vector, edge[0], edge)
         label = f"{edge[0]}-{edge[1]}"
         stress = stresses.get(label)
         opening = openings.get(label)

@@ -40,7 +40,7 @@ class FakeResults:
     `Results.force_normal`, positive in compression.
     """
 
-    def __init__(self, with_frame=False, force=(0.0, 0.0, -10.0), thrust=None, normals=None):
+    def __init__(self, with_frame=False, force=(0.0, 0.0, 10.0), thrust=None, normals=None):
         self._force = list(force)
         self._with_frame = with_frame
         self._thrust = thrust
@@ -134,7 +134,7 @@ def test_resultants_without_a_frame():
     resultants = contact_resultants(FakeResults())
     assert len(resultants) == 1
     point, vector, magnitude, edge = resultants[0]
-    assert vector == [0.0, 0.0, -10.0]
+    assert vector == [0.0, 0.0, 10.0]
     assert magnitude == pytest.approx(10.0)
     assert point == pytest.approx([0.5, 0.5, 0.0])  # the polygon centroid
 
@@ -180,33 +180,49 @@ def test_support_reaction_without_a_frame(model):
     node, reaction, magnitude = reactions[0]
     assert node == 0
     assert magnitude == pytest.approx(10.0)
-    # block 0 sits on the -normal side, so the stored force is flipped onto it
+    # the stored force is the one on block 1, which the support pushes up
     assert reaction[2] == pytest.approx(10.0)
 
 
-def test_support_reaction_is_the_same_whichever_block_the_force_is_stored_on(model):
-    """B04: for one edge (u, v) CRA stores the force on v, LMGC90 the force on u.
-
-    The reaction is the force on the structure, pushing away from the support,
-    in both cases. Reading the sign from the contact normal inverted LMGC90's.
-    """
-    for force in ((0.0, 0.0, 10.0), (0.0, 0.0, -10.0)):
-        reaction = support_reactions(FakeResults(force=force), model)[0][1]
-        assert reaction[2] == pytest.approx(10.0)
-
-
-def test_contact_force_is_the_force_on_the_named_block_whichever_block_stores_it():
+def test_contact_force_is_the_force_on_the_named_block():
     """B04: Results_block, its CSV and Results_print print the force ON a block.
 
-    CRA stores the force of edge (u, v) on v, LMGC90 on u. Both must print the
-    same Fx/Fy/Fz for the same block: block 1 (above) is pushed up by block 0.
+    compas_dem Results store the force of edge (u, v) on v, for every solver.
     """
-    centroids = {0: [0.5, 0.5, -0.5], 1: [0.5, 0.5, 0.5]}
-    for force in ((0.0, 0.0, 10.0), (0.0, 0.0, -10.0)):
-        assert force_on(force, 1, 0, centroids) == pytest.approx([0.0, 0.0, 10.0])
-        assert force_on(force, 0, 1, centroids) == pytest.approx([0.0, 0.0, -10.0])
-    # a block without a centroid is left as stored
-    assert force_on((0.0, 0.0, -10.0), 1, 7, centroids) == [0.0, 0.0, -10.0]
+    force = (0.0, 0.0, 10.0)
+    assert force_on(force, 1, (0, 1)) == pytest.approx([0.0, 0.0, 10.0])
+    assert force_on(force, 0, (0, 1)) == pytest.approx([0.0, 0.0, -10.0])
+
+
+@pytest.mark.parametrize("edge", [(0, 1), (1, 0)])
+def test_reaction_of_a_support_whose_centroid_is_above_its_contact(edge):
+    """A support can wrap around the block it carries (the L-shaped corners of the
+    pavilion vault). Its centroid is then above the contact, and orienting the
+    force by the centroids turned the reaction to point down.
+    """
+    from compas.datastructures import Mesh
+    from compas.geometry import Box
+    from compas.geometry import Frame
+    from compas_dem.models import BlockModel
+    from compas_dem.problem import Results
+
+    model = BlockModel()
+    # block 0: the support, a tall box centred at z = 2; block 1: the block it
+    # carries, centred at z = 0.5 on a contact at z = 0
+    model.add_block_from_mesh(Mesh.from_shape(Box(1, 1, 4, frame=Frame([1, 0, 2]))))
+    model.add_block_from_mesh(Mesh.from_shape(Box(1, 1, 1, frame=Frame([0, 0, 0.5]))))
+    model.add_supports([0])
+
+    points = [[-0.5, -0.5, 0], [0.5, -0.5, 0], [0.5, 0.5, 0], [-0.5, 0.5, 0]]
+    # the normal points into edge[1], and compression pushes it that way
+    yaxis = [0, 1, 0] if edge[1] == 1 else [0, -1, 0]
+    results = Results("model", "problem")
+    results.add_contact(edge, points, [[1, 0, 0]] * 4, [yaxis] * 4, [[2.5, 0, 0]] * 4)
+
+    ((node, reaction, magnitude),) = support_reactions(results, model)
+    assert node == 0
+    assert reaction == pytest.approx([0.0, 0.0, 10.0])
+    assert magnitude == pytest.approx(10.0)
 
 
 def test_per_block_displacements_name_each_block_on_its_own():
@@ -380,25 +396,19 @@ def test_a_contact_with_no_application_point_at_all_is_reported_as_dropped():
     assert "missing from the drawing" in message
 
 
-def test_a_contact_carrying_no_force_is_not_counted_at_all():
-    """Only force-carrying contacts are classified; the rest are not findings."""
-    results = FakeResults()
-    results.contact_polygon = lambda edge: None
-    results.resultant_global = lambda edge: None
+@pytest.mark.parametrize("force", [(), (0.0, 0.0, 0.0)])
+def test_a_contact_carrying_no_force_is_not_counted_at_all(force):
+    """Only force-carrying contacts are classified; the rest are not findings.
+
+    compas_dem Results give a zero vector for an unloaded contact, not an empty
+    list: on the cross vault 13 unloaded contacts were reported as having lost
+    their eccentricity.
+    """
+    results = FakeResults(force=force)
 
     assert application_points(results) == ([], [], [])
     assert application_point_report(results) is None
-
-
-# =============================================================================
-# Display units
-#
-# Stored mechanics stay in newtons; only what a human reads is converted. The
-# conversion lives in one place because the Rhino reaction tag used to divide by
-# 1000 on its own while every report printed raw newtons — so a label and the
-# table row for the same contact disagreed by 10^3, with nothing on screen
-# saying which was which.
-# =============================================================================
+    assert contact_resultants(results) == []
 
 
 def test_force_and_stress_conversions_pass_none_through():
